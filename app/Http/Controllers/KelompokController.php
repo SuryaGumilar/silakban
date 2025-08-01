@@ -1,0 +1,168 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Kelompok;
+use App\Models\AnggotaKelompok;
+use App\Models\DetailBantuan;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+
+class KelompokController extends Controller
+{
+    public function index()
+    {
+        $kelompoks = Kelompok::orderBy('nama_kelompok')->get();
+        return view('kelompok.index', compact('kelompoks'));
+    }
+
+    public function show($id)
+    {
+        $kelompok = Kelompok::with(['peternak.pengguna', 'anggotaKelompok', 'detailBantuan'])
+                           ->findOrFail($id);
+        
+        $tahunAnggarans = $kelompok->detailBantuan->pluck('tahun_anggaran')->unique()->sortDesc();
+        $selectedYear = $tahunAnggarans->first();
+        
+        $detailBantuan = null;
+        if ($selectedYear) {
+            $detailBantuan = $kelompok->detailBantuan->where('tahun_anggaran', $selectedYear)->first();
+        }
+
+        return view('kelompok.show', compact('kelompok', 'tahunAnggarans', 'selectedYear', 'detailBantuan'));
+    }
+
+    public function getDetailBantuan(Request $request, $id)
+    {
+        $kelompok = Kelompok::findOrFail($id);
+        $detailBantuan = $kelompok->detailBantuan()
+                                 ->where('tahun_anggaran', $request->tahun_anggaran)
+                                 ->first();
+        
+        return response()->json($detailBantuan);
+    }
+
+    public function edit($id)
+    {
+        $kelompok = Kelompok::with(['peternak.pengguna', 'anggotaKelompok', 'detailBantuan'])
+                           ->findOrFail($id);
+        
+        $tahunAnggarans = $kelompok->detailBantuan->pluck('tahun_anggaran')->unique()->sortDesc();
+        $selectedYear = $tahunAnggarans->first();
+        
+        $detailBantuan = null;
+        if ($selectedYear) {
+            $detailBantuan = $kelompok->detailBantuan->where('tahun_anggaran', $selectedYear)->first();
+        }
+
+        return view('kelompok.edit', compact('kelompok', 'detailBantuan'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $request->validate([
+            'nama_kelompok' => 'required|string|max:255',
+            'kecamatan' => 'required|string|max:255',
+            'desa' => 'required|string|max:255',
+            'alamat' => 'required|string',
+            'sk_pembentukan' => 'required|string|max:255',
+            'tgl_pembentukan' => 'required|date',
+        ]);
+
+        DB::transaction(function () use ($request, $id) {
+            $kelompok = Kelompok::findOrFail($id);
+            $kelompok->update($request->only([
+                'nama_kelompok', 'kecamatan', 'desa', 'alamat', 'sk_pembentukan', 'tgl_pembentukan'
+            ]));
+
+            // Update anggota kelompok
+            if ($request->has('anggota_baru')) {
+                foreach ($request->anggota_baru as $nama) {
+                    if (!empty($nama)) {
+                        AnggotaKelompok::create([
+                            'id_kelompok' => $id,
+                            'nama_anggota' => $nama
+                        ]);
+                    }
+                }
+            }
+        });
+
+        return redirect()->route('kelompok.show', $id)->with('success', 'Data kelompok berhasil diperbarui');
+    }
+
+    public function destroy($id)
+    {
+        DB::transaction(function () use ($id) {
+            $kelompok = Kelompok::findOrFail($id);
+            $kelompok->delete();
+        });
+
+        return redirect()->route('kelompok.index')->with('success', 'Kelompok berhasil dihapus');
+    }
+
+    public function deleteAnggota($id)
+    {
+        $anggota = AnggotaKelompok::findOrFail($id);
+        $kelompokId = $anggota->id_kelompok;
+        $anggota->delete();
+
+        return redirect()->route('kelompok.edit', $kelompokId)->with('success', 'Anggota berhasil dihapus');
+    }
+
+    public function createTahunAnggaran($id)
+    {
+        $kelompok = Kelompok::findOrFail($id);
+        $existingYears = $kelompok->detailBantuan->pluck('tahun_anggaran')->toArray();
+        
+        return view('kelompok.create-tahun-anggaran', compact('kelompok', 'existingYears'));
+    }
+
+    public function storeTahunAnggaran(Request $request, $id)
+    {
+        $kelompok = Kelompok::findOrFail($id);
+        
+        $request->validate([
+            'tahun_anggaran' => [
+                'required',
+                'integer',
+                'min:2000',
+                'max:' . (date('Y') + 10),
+                function ($attribute, $value, $fail) use ($kelompok) {
+                    if ($kelompok->detailBantuan()->where('tahun_anggaran', $value)->exists()) {
+                        $fail('Tahun anggaran sudah ada untuk kelompok ini.');
+                    }
+                },
+            ],
+            'sumber_dana' => 'required|string|max:255',
+            'nomor_proposal' => 'required|string|max:255',
+            'tgl_proposal' => 'required|date',
+            'nphd' => 'required|string|max:255',
+            'nomor_nphd' => 'required|string|max:255',
+            'nomor_ba_serah_terima' => 'required|string|max:255',
+            'tgl_ba_serah_terima' => 'required|date',
+            'jenis_ternak' => 'required|in:sapi,sapi_perah,kerbau,domba,kambing,unggas_petelur',
+            'populasi_awal_jantan' => 'required_unless:jenis_ternak,unggas_petelur|integer|min:0',
+            'populasi_awal_betina' => 'required|integer|min:0',
+        ]);
+
+        $data = $request->all();
+        $data['id_kelompok'] = $id;
+        
+        if ($request->jenis_ternak === 'unggas_petelur') {
+            $data['populasi_awal_jantan'] = 0;
+            $data['total_populasi_awal'] = $data['populasi_awal_betina'];
+        } else {
+            $data['total_populasi_awal'] = $data['populasi_awal_jantan'] + $data['populasi_awal_betina'];
+        }
+        
+        $data['populasi_akhir_jantan'] = $data['populasi_awal_jantan'];
+        $data['populasi_akhir_betina'] = $data['populasi_awal_betina'];
+        $data['total_populasi_akhir'] = $data['total_populasi_awal'];
+
+        DetailBantuan::create($data);
+
+        return redirect()->route('kelompok.show', $id)->with('success', 'Tahun anggaran baru berhasil ditambahkan');
+    }
+}
