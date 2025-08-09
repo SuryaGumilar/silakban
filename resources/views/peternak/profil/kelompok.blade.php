@@ -15,7 +15,7 @@
                     </div>
                     <div class="col-12 col-md-4 text-md-end mt-3 mt-md-0">
                         <button onclick="openEditKelompokModal()" class="btn btn-success">
-                            <i class="fas fa-edit me-2"></i>
+                            <i class="bi bi-pencil-square me-2"></i>
                             Edit Kelompok
                         </button>
                     </div>
@@ -79,7 +79,7 @@
                 <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
                     <h5 class="card-title fw-semibold mb-3 mb-md-0">Daftar Anggota Kelompok</h5>
                     <button onclick="openTambahAnggotaModal()" class="btn btn-success">
-                        <i class="fas fa-plus me-2"></i>
+                        <i class="bi bi-plus-lg me-2"></i>
                         Tambah Anggota
                     </button>
                 </div>
@@ -96,7 +96,7 @@
                                 </div>
                                 <button onclick="hapusAnggota({{ $anggota->id_anggota_kelompok }}, '{{ $anggota->nama_anggota }}')" 
                                         class="btn btn-sm btn-outline-danger">
-                                    <i class="fas fa-trash"></i>
+                                        <i class="bi bi-trash-fill"></i>
                                 </button>
                             </div>
                         </div>
@@ -121,8 +121,8 @@
                                         <td class="align-middle fw-medium">{{ $anggota->nama_anggota }}</td>
                                         <td class="align-middle text-end">
                                             <button onclick="hapusAnggota({{ $anggota->id_anggota_kelompok }}, '{{ $anggota->nama_anggota }}')" 
-                                                    class="btn btn-sm btn-outline-danger">
-                                                <i class="fas fa-trash"></i>
+                                                    class="btn btn-sm btn-danger">
+                                                    <i class="bi bi-trash-fill"></i>
                                             </button>
                                         </td>
                                     </tr>
@@ -133,7 +133,7 @@
                     </div>
                 @else
                     <div class="text-center py-5">
-                        <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                        <i class="bi bi-people-fill fs-1 text-muted mb-3"></i>
                         <p class="text-muted">Belum ada anggota kelompok</p>
                     </div>
                 @endif
@@ -212,8 +212,8 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form action="{{ route('peternak.anggota.store') }}" method="POST" id="tambahAnggotaForm">
+                @csrf
                 <div class="modal-body">
-                    @csrf
                     <div class="mb-3">
                         <label class="form-label fw-medium">Nama Anggota <span class="text-danger">*</span></label>
                         <input type="text" name="nama_anggota" class="form-control" placeholder="Masukkan nama anggota" required>
@@ -237,7 +237,7 @@
             </div>
             <div class="modal-body text-center">
                 <div class="mb-3">
-                    <i class="fas fa-exclamation-triangle fa-3x text-danger"></i>
+                    <i class="bi bi-question-circle-fill fs-1 text-warning"></i>
                 </div>
                 <h5 class="modal-title mb-3">Hapus Anggota</h5>
                 <p class="text-muted">Apakah Anda yakin ingin menghapus <span id="namaAnggotaHapus" class="fw-medium"></span> dari kelompok?</p>
@@ -259,7 +259,7 @@
             </div>
             <div class="modal-body text-center">
                 <div class="mb-3">
-                    <i class="fas fa-question-circle fa-3x text-warning"></i>
+                    <i class="bi bi-question-circle-fill fs-1 text-warning"></i>
                 </div>
                 <h5 class="modal-title mb-3">Konfirmasi Perubahan</h5>
                 <p class="text-muted">Apakah Anda yakin ingin menyimpan perubahan ini?</p>
@@ -281,7 +281,7 @@
             </div>
             <div class="modal-body text-center">
                 <div class="mb-3">
-                    <i class="fas fa-check-circle fa-3x text-success"></i>
+                    <i class="bi bi-check-circle-fill fs-1 text-success"></i>
                 </div>
                 <h5 class="modal-title mb-3">Berhasil!</h5>
                 <p class="text-muted" id="successMessage">Data berhasil disimpan.</p>
@@ -302,7 +302,7 @@
             </div>
             <div class="modal-body text-center">
                 <div class="mb-3">
-                    <i class="fas fa-times-circle fa-3x text-danger"></i>
+                    <i class="bi bi-x-circle-fill fs-1 text-danger"></i>
                 </div>
                 <h5 class="modal-title mb-3">Error!</h5>
                 <p class="text-muted" id="errorMessage">Terjadi kesalahan saat menyimpan data.</p>
@@ -317,7 +317,6 @@
 
 @push('scripts')
 <script>
-let currentForm = null;
 let idAnggotaHapus = null;
 
 // Initialize Bootstrap modals
@@ -388,18 +387,10 @@ function konfirmasiHapusAnggota() {
     closeHapusAnggotaModal();
 }
 
-// General modal functions
-function openConfirmModal() {
-    confirmModal.show();
-}
-
-function closeConfirmModal() {
-    confirmModal.hide();
-    currentForm = null;
-}
-
 function openSuccessModal(message = 'Data berhasil disimpan.') {
-    document.getElementById('successMessage').textContent = message;
+    if (document.getElementById('successMessage')) {
+        document.getElementById('successMessage').textContent = message;
+    }
     successModal.show();
 }
 
@@ -409,7 +400,9 @@ function closeSuccessModal() {
 }
 
 function openErrorModal(message = 'Terjadi kesalahan saat menyimpan data.') {
-    document.getElementById('errorMessage').textContent = message;
+    if (document.getElementById('errorMessage')) {
+        document.getElementById('errorMessage').textContent = message;
+    }
     errorModal.show();
 }
 
@@ -417,33 +410,162 @@ function closeErrorModal() {
     errorModal.hide();
 }
 
-function confirmAction() {
-    if (currentForm) {
-        currentForm.submit();
-        closeConfirmModal();
+// Function untuk submit edit kelompok
+function submitEditKelompok() {
+    const form = document.getElementById('editKelompokForm');
+    
+    // Validasi basic
+    const requiredFields = form.querySelectorAll('[required]');
+    let isValid = true;
+    
+    requiredFields.forEach(field => {
+        if (!field.value.trim()) {
+            isValid = false;
+            field.classList.add('is-invalid');
+        } else {
+            field.classList.remove('is-invalid');
+        }
+    });
+    
+    if (!isValid) {
+        openErrorModal('Mohon lengkapi semua field yang diperlukan!');
+        return;
     }
+    
+    // Buat FormData dari form
+    const formData = new FormData(form);
+    
+    console.log('Submitting edit kelompok data:', {
+        action: form.action,
+        data: Object.fromEntries(formData)
+    });
+    
+    // Submit dengan fetch
+    fetch(form.action, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json',
+        }
+    })
+    .then(response => {
+        console.log('Response status:', response.status);
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        // Cek content type
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+            return response.json();
+        } else {
+            // Jika bukan JSON, mungkin redirect response
+            throw new Error('Response bukan JSON, kemungkinan terjadi redirect');
+        }
+    })
+    .then(data => {
+        console.log('Response data:', data);
+        editKelompokModal.hide();
+        
+        if (data.success) {
+            openSuccessModal(data.message || 'Informasi kelompok berhasil diperbarui.');
+        } else {
+            openErrorModal(data.message || 'Terjadi kesalahan saat menyimpan data.');
+        }
+    })
+    .catch(error => {
+        console.error('Fetch error:', error);
+        editKelompokModal.hide();
+        openErrorModal('Terjadi kesalahan: ' + error.message);
+    });
 }
 
-// Handle form submissions
-document.getElementById('editKelompokForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    currentForm = this;
-    editKelompokModal.hide();
-    openConfirmModal();
-});
-
-document.getElementById('tambahAnggotaForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    const namaAnggota = this.querySelector('input[name="nama_anggota"]').value.trim();
+// Function untuk submit tambah anggota langsung tanpa konfirmasi modal
+function submitTambahAnggota() {
+    const form = document.getElementById('tambahAnggotaForm');
+    const namaAnggota = form.querySelector('input[name="nama_anggota"]').value.trim();
     
     if (namaAnggota === '') {
         openErrorModal('Nama anggota tidak boleh kosong!');
         return;
     }
     
-    currentForm = this;
-    closeTambahAnggotaModal();
-    openConfirmModal();
+    // Buat FormData dari form yang masih ada di DOM
+    const formData = new FormData();
+    formData.append('_token', form.querySelector('input[name="_token"]').value);
+    formData.append('nama_anggota', namaAnggota);
+    
+    console.log('Submitting form data:', {
+        action: form.action,
+        nama_anggota: namaAnggota
+    });
+    
+    // Submit dengan fetch
+    fetch(form.action, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json',
+        }
+    })
+    .then(response => {
+        console.log('Response status:', response.status);
+        console.log('Response headers:', response.headers);
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        // Cek content type
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+            return response.json();
+        } else {
+            // Jika bukan JSON, mungkin redirect response
+            throw new Error('Response bukan JSON, kemungkinan terjadi redirect');
+        }
+    })
+    .then(data => {
+        console.log('Response data:', data);
+        tambahAnggotaModal.hide();
+        
+        if (data.success) {
+            openSuccessModal(data.message || 'Anggota berhasil ditambahkan.');
+        } else {
+            openErrorModal(data.message || 'Terjadi kesalahan saat menyimpan data.');
+        }
+    })
+    .catch(error => {
+        console.error('Fetch error:', error);
+        tambahAnggotaModal.hide();
+        openErrorModal('Terjadi kesalahan: ' + error.message);
+    });
+}
+
+// Handle form submissions
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle edit kelompok form
+    const editKelompokForm = document.getElementById('editKelompokForm');
+    if (editKelompokForm) {
+        editKelompokForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            console.log('Edit kelompok form submitted, calling submitEditKelompok');
+            submitEditKelompok();
+        });
+    }
+    
+    // Handle tambah anggota form
+    const tambahAnggotaForm = document.getElementById('tambahAnggotaForm');
+    if (tambahAnggotaForm) {
+        tambahAnggotaForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            console.log('Form submitted:  calling submitTambahAnggota');
+            submitTambahAnggota();  
+        });
+    }
 });
 
 // Handle success/error messages from server

@@ -11,9 +11,27 @@ use Illuminate\Support\Facades\DB;
 
 class KelompokController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $kelompoks = Kelompok::orderBy('nama_kelompok')->get();
+        $query = Kelompok::query();
+        
+        // Filter berdasarkan parameter pencarian tunggal
+        if ($request->filled('search')) {
+            $searchTerm = $request->search;
+            $query->where(function($q) use ($searchTerm) {
+                $q->where('nama_kelompok', 'LIKE', '%' . $searchTerm . '%')
+                ->orWhere('alamat', 'LIKE', '%' . $searchTerm . '%')
+                ->orWhere('desa', 'LIKE', '%' . $searchTerm . '%')
+                ->orWhere('kecamatan', 'LIKE', '%' . $searchTerm . '%');
+            });
+        }
+        
+        // Urutkan berdasarkan created_at dan tambahkan pagination
+        $kelompoks = $query->orderBy('created_at', 'desc')->paginate(15);
+        
+        // Append query parameters untuk pagination
+        $kelompoks->appends(request()->query());
+        
         return view('kelompok.index', compact('kelompoks'));
     }
 
@@ -156,10 +174,6 @@ class KelompokController extends Controller
         } else {
             $data['total_populasi_awal'] = $data['populasi_awal_jantan'] + $data['populasi_awal_betina'];
         }
-        
-        $data['populasi_akhir_jantan'] = $data['populasi_awal_jantan'];
-        $data['populasi_akhir_betina'] = $data['populasi_awal_betina'];
-        $data['total_populasi_akhir'] = $data['total_populasi_awal'];
 
         DetailBantuan::create($data);
 

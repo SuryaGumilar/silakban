@@ -15,8 +15,9 @@ class DatabaseSeeder extends Seeder
     {
         // $this->call(AdminAwalSeeder::class);
         // $this->call(PeternakSeeder::class);
-        $this->call([
-            PetugasSeeder::class,
-        ]);
+        // $this->call([
+        //     PetugasSeeder::class,
+        // ]);
+        $this->call(KelompokSeeder::class);
     }
 }

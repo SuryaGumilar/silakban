@@ -11,7 +11,7 @@
         <!-- Right: Profile Dropdown -->
         <div class="profile-dropdown dropdown">
             <button class="profile-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                <img src="{{ auth()->user()->foto ? asset('storage/' . auth()->user()->foto) : asset('images/default-avatar.png') }}" 
+                <img src="{{ auth()->user()->foto ? asset('storage/' . auth()->user()->foto) : asset('storage/foto_profil/default-avatar.jpg') }}" 
                      alt="Profile" class="profile-img">
             </button>
             

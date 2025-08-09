@@ -1,5 +1,9 @@
 <div class="table-responsive">
     <table class="table table-bordered">
+        <colgroup>
+            <col style="width: 30%;">
+            <col style="width: 70%;">
+        </colgroup>
         <tr><td><strong>Sumber Dana:</strong></td><td>{{ $detail->sumber_dana }}</td></tr>
         <tr><td><strong>Nomor Proposal:</strong></td><td>{{ $detail->nomor_proposal }}</td></tr>
         <tr><td><strong>Tanggal Proposal:</strong></td><td>{{ $detail->tgl_proposal->format('d/m/Y') }}</td></tr>

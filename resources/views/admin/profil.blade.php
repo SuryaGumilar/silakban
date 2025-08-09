@@ -20,7 +20,7 @@
                                 @else
                                     <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" 
                                          style="width: 80px; height: 80px;">
-                                        <i class="fas fa-user fa-2x"></i>
+                                         <i class="bi bi-person fs-2"></i>
                                     </div>
                                 @endif
                             </div>
@@ -34,7 +34,7 @@
                     <div class="col-md-4 mt-3 mt-md-0">
                         <div class="d-grid d-md-block">
                             <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editProfilModal">
-                                <i class="fas fa-edit me-2"></i>Edit Profil
+                                <i class="bi bi-pencil-square me-2"></i>Edit Profil
                             </button>
                         </div>
                     </div>
@@ -55,7 +55,7 @@
                         <div class="col-md-6">
                             <label class="form-label text-muted small fw-medium">Tanggal Lahir</label>
                             <p class="fw-medium text-dark mb-0">
-                                {{ $admin->tgl_lahir ? \Carbon\Carbon::parse($admin->tgl_lahir)->format('d F Y') : '-' }}
+                                {{ $admin->tgl_lahir ? \Carbon\Carbon::parse($admin->tgl_lahir)->translatedFormat('d F Y') : '-' }}
                             </p>
                         </div>
                         <div class="col-md-6">
@@ -83,7 +83,7 @@
                     </button>
                 </div>
                 <p class="text-muted mb-0">Terakhir diperbarui:
-                    {{ $admin->updated_at ? $admin->updated_at->format('d F Y H:i') : 'Belum pernah diperbarui' }}</p>
+                    {{ $admin->updated_at ? $admin->updated_at->translatedFormat('d F Y H:i') : 'Belum pernah diperbarui' }}</p>
             </div>
         </div>
     </div>
@@ -147,18 +147,33 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label for="current_password" class="form-label">Password Lama <span class="text-danger">*</span></label>
-                        <input type="password" class="form-control" id="current_password" name="current_password" required>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="current_password" name="current_password" required>
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('current_password')">
+                                <i class="bi bi-eye" id="current_password-icon"></i>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="mb-3">
                         <label for="newPassword" class="form-label">Password Baru <span class="text-danger">*</span></label>
-                        <input type="password" class="form-control" id="newPassword" name="password" required>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="newPassword" name="password" required>
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('newPassword')">
+                                <i class="bi bi-eye" id="newPassword-icon"></i>
+                            </button>
+                        </div>
                         <div class="form-text">Minimal 8 karakter</div>
                     </div>
 
                     <div class="mb-3">
                         <label for="confirmPassword" class="form-label">Konfirmasi Password Baru <span class="text-danger">*</span></label>
-                        <input type="password" class="form-control" id="confirmPassword" name="password_confirmation" required>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="confirmPassword" name="password_confirmation" required>
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('confirmPassword')">
+                                <i class="bi bi-eye" id="confirmPassword-icon"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -180,7 +195,7 @@
             </div>
             <div class="modal-body text-center">
                 <div class="mb-3">
-                    <i class="fas fa-exclamation-triangle fa-3x text-warning"></i>
+                    <i class="bi bi-exclamation-triangle-fill fs-1 text-warning"></i>
                 </div>
                 <p class="mb-0">Apakah Anda yakin ingin menyimpan perubahan ini?</p>
             </div>
@@ -198,7 +213,7 @@
         <div class="modal-content">
             <div class="modal-body text-center p-4">
                 <div class="mb-3">
-                    <i class="fas fa-check-circle fa-3x text-success"></i>
+                    <i class="bi bi-check-circle-fill fs-1 text-success"></i>
                 </div>
                 <h5 class="mb-3">Berhasil!</h5>
                 <p class="mb-3" id="successMessage">Profil berhasil diperbarui.</p>
@@ -214,7 +229,7 @@
         <div class="modal-content">
             <div class="modal-body text-center p-4">
                 <div class="mb-3">
-                    <i class="fas fa-times-circle fa-3x text-danger"></i>
+                    <i class="bi bi-x-circle-fill fs-1 text-danger"></i>
                 </div>
                 <h5 class="mb-3">Error!</h5>
                 <p class="mb-3" id="errorMessage">Terjadi kesalahan saat menyimpan data.</p>
@@ -227,6 +242,21 @@
 
 @push('scripts')
 <script>
+function togglePassword(inputId) {
+    const passwordInput = document.getElementById(inputId);
+    const passwordIcon = document.getElementById(inputId + '-icon');
+
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        passwordIcon.classList.remove('bi-eye');
+        passwordIcon.classList.add('bi-eye-slash');
+    } else {
+        passwordInput.type = 'password';
+        passwordIcon.classList.remove('bi-eye-slash');
+        passwordIcon.classList.add('bi-eye');
+    }
+}
+
 let currentForm = null;
 
 function openConfirmModal() {

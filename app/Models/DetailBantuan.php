@@ -15,8 +15,7 @@ class DetailBantuan extends Model
         'id_kelompok', 'tahun_anggaran', 'sumber_dana', 'nomor_proposal',
         'tgl_proposal', 'nphd', 'nomor_nphd', 'nomor_ba_serah_terima',
         'tgl_ba_serah_terima', 'jenis_ternak', 'populasi_awal_jantan',
-        'populasi_awal_betina', 'total_populasi_awal', 'populasi_akhir_jantan',
-        'populasi_akhir_betina', 'total_populasi_akhir',
+        'populasi_awal_betina', 'total_populasi_awal',
     ];
 
     protected $casts = [
@@ -26,9 +25,6 @@ class DetailBantuan extends Model
         'populasi_awal_jantan' => 'integer',
         'populasi_awal_betina' => 'integer',
         'total_populasi_awal' => 'integer',
-        'populasi_akhir_jantan' => 'integer',
-        'populasi_akhir_betina' => 'integer',
-        'total_populasi_akhir' => 'integer',
     ];
 
     public function kelompok()

@@ -7,14 +7,14 @@
     <div class="row justify-content-center">
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2 class="fw-bold text-primary mb-0">
+                <h4 class="fw-bold my-3">
                     <i class="bi bi-download me-2"></i>Ekspor Data
-                </h2>
+                </h4>
             </div>
 
-            <div class="row g-4 justify-content-center">
+            <div class="row g-4 justify-content-center ekspor-card-wrapper">
                 <!-- Ekspor Data Kelompok -->
-                <div class="col-12 col-md-6 col-lg-5">
+                <div class="col-6 col-md-6 col-lg-5">
                     <div class="card shadow-sm h-100 ekspor-card" data-bs-toggle="modal" data-bs-target="#eksporModal" data-type="kelompok" data-title="Ekspor Data Kelompok Peternak">
                         <div class="card-body text-center d-flex flex-column justify-content-center p-4">
                             <div class="mb-3">
@@ -27,33 +27,33 @@
                 </div>
 
                 <!-- Ekspor Rekap Semua -->
-                <div class="col-12 col-md-6 col-lg-5">
+                <div class="col-6 col-md-6 col-lg-5">
                     <div class="card shadow-sm h-100 ekspor-card" data-bs-toggle="modal" data-bs-target="#eksporModal" data-type="rekap-semua" data-title="Ekspor Rekap Laporan Semua Kelompok">
                         <div class="card-body text-center d-flex flex-column justify-content-center p-4">
                             <div class="mb-3">
-                                <i class="bi bi-bar-chart-fill text-success" style="font-size: 3rem;"></i>
+                                <i class="bi bi-collection-fill text-success" style="font-size: 3rem;"></i>
                             </div>
-                            <h5 class="card-title fw-bold mb-2">Rekap Semua Kelompok</h5>
+                            <h5 class="card-title fw-bold mb-2">Rekap Laporan Semua Kelompok</h5>
                             <p class="card-text text-muted small">Ekspor rekap laporan perkembangan ternak dari semua kelompok</p>
                         </div>
                     </div>
                 </div>
 
                 <!-- Ekspor Rekap Per Kelompok -->
-                <div class="col-12 col-md-6 col-lg-5">
+                <div class="col-6 col-md-6 col-lg-5">
                     <div class="card shadow-sm h-100 ekspor-card" data-bs-toggle="modal" data-bs-target="#eksporModal" data-type="rekap-per-kelompok" data-title="Ekspor Rekap Laporan Per Kelompok">
                         <div class="card-body text-center d-flex flex-column justify-content-center p-4">
                             <div class="mb-3">
                                 <i class="bi bi-graph-up text-warning" style="font-size: 3rem;"></i>
                             </div>
-                            <h5 class="card-title fw-bold mb-2">Rekap Per Kelompok</h5>
-                            <p class="card-text text-muted small">Ekspor rekap detail laporan per kelompok dengan validasi petugas</p>
+                            <h5 class="card-title fw-bold mb-2">Rekap Laporan Per Kelompok</h5>
+                            <p class="card-text text-muted small">Ekspor rekap detail laporan per kelompok</p>
                         </div>
                     </div>
                 </div>
 
                 <!-- Ekspor Data Akun -->
-                <div class="col-12 col-md-6 col-lg-5">
+                <div class="col-6 col-md-6 col-lg-5">
                     <div class="card shadow-sm h-100 ekspor-card" data-bs-toggle="modal" data-bs-target="#eksporModal" data-type="akun" data-title="Ekspor Data Akun Pengguna">
                         <div class="card-body text-center d-flex flex-column justify-content-center p-4">
                             <div class="mb-3">
@@ -126,6 +126,15 @@
     
     .ekspor-card i {
         font-size: 2.5rem !important;
+    }
+
+    .ekspor-card-wrapper {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem; /* jarak antar kotak */
+    }
+    .ekspor-card-wrapper > div {
+        flex: 0 0 calc(50% - 0.5rem); /* lebar 2 kolom */
     }
 }
 </style>

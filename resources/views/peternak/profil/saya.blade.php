@@ -14,13 +14,13 @@
                             <div class="me-3 flex-shrink-0">
                                 @if($peternak->pengguna->foto)
                                     <img src="{{ asset('storage/' . $peternak->pengguna->foto) }}" 
-                                         alt="Foto Profil" 
+                                         alt="Foto PProfil" 
                                          class="rounded-circle object-fit-cover" 
                                          style="width: 80px; height: 80px;">
                                 @else
-                                    <div class="rounded-circle bg-success bg-opacity-10 text-success d-flex align-items-center justify-content-center" 
+                                    <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" 
                                          style="width: 80px; height: 80px;">
-                                        <i class="fas fa-user fa-2x"></i>
+                                        <i class="bi bi-person fs-2"></i>
                                     </div>
                                 @endif
                             </div>
@@ -33,8 +33,8 @@
                     </div>
                     <div class="col-md-4 mt-3 mt-md-0">
                         <div class="d-grid d-md-block">
-                            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#editProfilModal">
-                                <i class="fas fa-edit me-2"></i>Edit Profil
+                            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editProfilModal">
+                                <i class="bi bi-pencil-square me-2"></i>Edit Profil
                             </button>
                         </div>
                     </div>
@@ -56,7 +56,7 @@
                             <div class="col-12">
                                 <label class="form-label text-muted small fw-medium">Tanggal Lahir</label>
                                 <p class="fw-medium text-dark mb-0">
-                                    {{ $peternak->pengguna->tgl_lahir ? $peternak->pengguna->tgl_lahir->format('d F Y') : '-' }}
+                                    {{ $peternak->pengguna->tgl_lahir ? $peternak->pengguna->tgl_lahir->translatedFormat('d F Y') : '-' }}
                                 </p>
                             </div>
                             <div class="col-12">
@@ -86,7 +86,7 @@
                             </div>
                         @else
                             <div class="border border-2 border-dashed rounded p-4 text-center text-muted">
-                                <i class="fas fa-id-card fa-3x mb-3 text-muted"></i>
+                                <i class="bi bi-person-vcard-fill fs-1 mb-3 text-muted"></i>
                                 <p class="mb-0">Foto KTP belum diunggah</p>
                             </div>
                         @endif
@@ -100,11 +100,11 @@
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h5 class="card-title text-dark mb-0">Keamanan Akun</h5>
-                    <button type="button" class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#passwordModal">
+                    <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#passwordModal">
                         Ubah Password
                     </button>
                 </div>
-                <p class="text-muted mb-0">Terakhir diperbarui: {{ $peternak->pengguna->updated_at->format('d F Y H:i') }}</p>
+                <p class="text-muted mb-0">Terakhir diperbarui: {{ $peternak->pengguna->updated_at->translatedFormat('d F Y H:i') }}</p>
             </div>
         </div>
     </div>
@@ -154,7 +154,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-success">Simpan Perubahan</button>
+                    <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
                 </div>
             </form>
         </div>
@@ -175,23 +175,38 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label for="current_password" class="form-label">Password Lama <span class="text-danger">*</span></label>
-                        <input type="password" class="form-control" id="current_password" name="current_password" required>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="current_password" name="current_password" required>
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('current_password')">
+                                <i class="bi bi-eye" id="current_password-icon"></i>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="mb-3">
                         <label for="newPassword" class="form-label">Password Baru <span class="text-danger">*</span></label>
-                        <input type="password" class="form-control" id="newPassword" name="password" required>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="newPassword" name="password" required>
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('newPassword')">
+                                <i class="bi bi-eye" id="newPassword-icon"></i>
+                            </button>
+                        </div>
                         <div class="form-text">Minimal 8 karakter</div>
                     </div>
 
                     <div class="mb-3">
                         <label for="confirmPassword" class="form-label">Konfirmasi Password Baru <span class="text-danger">*</span></label>
-                        <input type="password" class="form-control" id="confirmPassword" name="password_confirmation" required>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="confirmPassword" name="password_confirmation" required>
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('confirmPassword')">
+                                <i class="bi bi-eye" id="confirmPassword-icon"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-success">Ubah Password</button>
+                    <button type="submit" class="btn btn-primary">Ubah Password</button>
                 </div>
             </form>
         </div>
@@ -208,7 +223,7 @@
             </div>
             <div class="modal-body text-center">
                 <div class="mb-3">
-                    <i class="fas fa-exclamation-triangle fa-3x text-warning"></i>
+                    <i class="bi bi-exclamation-triangle-fill fs-1 text-warning"></i>
                 </div>
                 <p class="mb-0">Apakah Anda yakin ingin menyimpan perubahan ini?</p>
             </div>
@@ -226,7 +241,7 @@
         <div class="modal-content">
             <div class="modal-body text-center p-4">
                 <div class="mb-3">
-                    <i class="fas fa-check-circle fa-3x text-success"></i>
+                    <i class="bi bi-check-circle-fill fs-1 text-success"></i>
                 </div>
                 <h5 class="mb-3">Berhasil!</h5>
                 <p class="mb-3" id="successMessage">Profil berhasil diperbarui.</p>
@@ -242,7 +257,7 @@
         <div class="modal-content">
             <div class="modal-body text-center p-4">
                 <div class="mb-3">
-                    <i class="fas fa-times-circle fa-3x text-danger"></i>
+                    <i class="bi bi-x-circle-fill fs-1 text-danger"></i>
                 </div>
                 <h5 class="mb-3">Error!</h5>
                 <p class="mb-3" id="errorMessage">Terjadi kesalahan saat menyimpan data.</p>
@@ -255,11 +270,29 @@
 
 @push('scripts')
 <script>
+function togglePassword(inputId) {
+    const passwordInput = document.getElementById(inputId);
+    const passwordIcon = document.getElementById(inputId + '-icon');
+
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        passwordIcon.classList.remove('bi-eye');
+        passwordIcon.classList.add('bi-eye-slash');
+    } else {
+        passwordInput.type = 'password';
+        passwordIcon.classList.remove('bi-eye-slash');
+        passwordIcon.classList.add('bi-eye');
+    }
+}
+
 let currentForm = null;
+let pendingAction = null;
 
 function openConfirmModal() {
-    const confirmModal = new bootstrap.Modal(document.getElementById('confirmModal'));
-    confirmModal.show();
+    if (currentForm) {
+        const confirmModal = new bootstrap.Modal(document.getElementById('confirmModal'));
+        confirmModal.show();
+    }
 }
 
 function closeConfirmModal() {
@@ -267,7 +300,6 @@ function closeConfirmModal() {
     if (confirmModal) {
         confirmModal.hide();
     }
-    currentForm = null;
 }
 
 function openSuccessModal(message = 'Berhasil menyimpan perubahan.') {
@@ -301,90 +333,95 @@ function closeErrorModal() {
 
 function confirmAction() {
     if (currentForm) {
+        const formToSubmit = currentForm; // Store reference
+        
         // Close confirmation modal first
         closeConfirmModal();
         
+        // Reset currentForm to prevent further issues
+        currentForm = null;
+        
         // Submit form after modal is closed
         setTimeout(() => {
-            currentForm.submit();
+            formToSubmit.submit();
         }, 300);
     }
 }
 
-// Handle form submissions
-document.getElementById('editProfilForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    currentForm = this;
+function handleFormSubmission(form, validationCallback = null) {
+    // Run validation if provided
+    if (validationCallback && !validationCallback()) {
+        return;
+    }
     
-    // Close edit modal first
+    currentForm = form;
+    
+    // Close any open modals first
     const editModal = bootstrap.Modal.getInstance(document.getElementById('editProfilModal'));
+    const passwordModal = bootstrap.Modal.getInstance(document.getElementById('passwordModal'));
+    
     if (editModal) {
         editModal.hide();
     }
     
-    // Show confirmation modal after edit modal is closed
-    setTimeout(() => {
-        openConfirmModal();
-    }, 300);
-});
-
-document.getElementById('passwordForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    
-    const newPassword = document.getElementById('newPassword').value;
-    const confirmPassword = document.getElementById('confirmPassword').value;
-    
-    if (newPassword !== confirmPassword) {
-        // Close password modal first
-        const passwordModal = bootstrap.Modal.getInstance(document.getElementById('passwordModal'));
-        if (passwordModal) {
-            passwordModal.hide();
-        }
-        
-        setTimeout(() => {
-            openErrorModal('Password konfirmasi tidak cocok!');
-        }, 300);
-        return;
-    }
-    
-    if (newPassword.length < 8) {
-        // Close password modal first
-        const passwordModal = bootstrap.Modal.getInstance(document.getElementById('passwordModal'));
-        if (passwordModal) {
-            passwordModal.hide();
-        }
-        
-        setTimeout(() => {
-            openErrorModal('Password minimal 8 karakter!');
-        }, 300);
-        return;
-    }
-    
-    currentForm = this;
-    
-    // Close password modal first
-    const passwordModal = bootstrap.Modal.getInstance(document.getElementById('passwordModal'));
     if (passwordModal) {
         passwordModal.hide();
     }
     
-    // Show confirmation modal after password modal is closed
+    // Show confirmation modal after other modals are closed
     setTimeout(() => {
         openConfirmModal();
     }, 300);
-});
+}
 
-// Handle success/error messages from server
-@if(session('success'))
-    document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function() {
+    const editProfilForm = document.getElementById('editProfilForm');
+    const passwordForm = document.getElementById('passwordForm');
+
+    if (editProfilForm) {
+        editProfilForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            handleFormSubmission(this);
+        });
+    }
+
+    if (passwordForm) {
+        passwordForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const validation = () => {
+                const newPassword = document.getElementById('newPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                
+                if (newPassword !== confirmPassword) {
+                    setTimeout(() => {
+                        openErrorModal('Password konfirmasi tidak cocok!');
+                    }, 300);
+                    return false;
+                }
+                
+                if (newPassword.length < 8) {
+                    setTimeout(() => {
+                        openErrorModal('Password minimal 8 karakter!');
+                    }, 300);
+                    return false;
+                }
+                
+                return true;
+            };
+            
+            handleFormSubmission(this, validation);
+        });
+    }
+
+    // Handle success/error messages from server
+    @if(session('success'))
         openSuccessModal('{{ session('success') }}');
-    });
-@endif
+    @endif
 
-@if(session('error'))
-    document.addEventListener('DOMContentLoaded', function() {
+    @if(session('error'))
         openErrorModal('{{ session('error') }}');
-    });
-@endif
+    @endif
+});
 </script>
 @endpush

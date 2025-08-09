@@ -65,55 +65,119 @@ class DashboardPetugasController extends Controller
 
     private function getChartData($jenisTernak, $tahun)
     {
-        $bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Oct', 'Nov', 'Des'];
+        // Labels untuk 12 bulan dengan 4 minggu setiap bulan
+        $labels = [];
+        $bulanNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Oct', 'Nov', 'Des'];
+        
+        foreach ($bulanNames as $bulan) {
+            for ($minggu = 1; $minggu <= 4; $minggu++) {
+                $labels[] = $bulan . ' M' . $minggu;
+            }
+        }
+        
         $data = [];
 
         if ($jenisTernak === 'semua') {
             $jenisArray = ['sapi', 'sapi_perah', 'kerbau', 'domba', 'kambing', 'unggas_petelur'];
             foreach ($jenisArray as $jenis) {
-                $data[$jenis] = $this->calculatePopulasiData($jenis, $tahun, $bulan);
+                $data[$jenis] = $this->calculatePopulasiData($jenis, $tahun, $labels);
             }
         } elseif ($jenisTernak === 'produksi_telur') {
-            $data['produksi_telur'] = $this->calculateProduksiTelurData($tahun, $bulan);
+            $data['produksi_telur'] = $this->calculateProduksiTelurData($tahun, $labels);
         } else {
-            $data[$jenisTernak] = $this->calculatePopulasiData($jenisTernak, $tahun, $bulan);
+            $data[$jenisTernak] = $this->calculatePopulasiData($jenisTernak, $tahun, $labels);
         }
 
         return [
-            'labels' => $bulan,
+            'labels' => $labels,
             'datasets' => $data,
             'type' => $jenisTernak
         ];
     }
 
-    private function calculatePopulasiData($jenisTernak, $tahun, $bulan)
+    private function calculatePopulasiData($jenisTernak, $tahun, $labels)
     {
-        $populasiData = array_fill(0, 12, 0);
+        $populasiData = array_fill(0, 48, null);
         
-        // Ambil populasi awal
-        $populasiAwal = DetailBantuan::where('jenis_ternak', $jenisTernak)
-            ->whereYear('tgl_ba_serah_terima', '<=', $tahun)
-            ->sum('total_populasi_awal');
-        
-        $populasiData[0] = $populasiAwal;
-
-        // Hitung perubahan bulanan
-        for ($i = 1; $i <= 12; $i++) {
-            $populasiData[$i-1] = $populasiData[$i-2] ?? $populasiAwal;
-            
-            $perubahanBulan = Laporan::join('detail_bantuan', 'laporan.id_detail_bantuan', '=', 'detail_bantuan.id_detail_bantuan')
+        // Ambil semua detail bantuan untuk jenis ternak ini
+        if ($jenisTernak === 'unggas_petelur') {
+            $detailBantuanList = DetailBantuan::join('kelompok', 'detail_bantuan.id_kelompok', '=', 'kelompok.id_kelompok')
                 ->where('detail_bantuan.jenis_ternak', $jenisTernak)
-                ->whereYear('laporan.tgl_laporan', $tahun)
-                ->whereMonth('laporan.tgl_laporan', $i)
-                ->selectRaw('jenis_laporan, SUM(jantan + betina) as total')
-                ->groupBy('jenis_laporan')
+                ->whereYear('detail_bantuan.updated_at', '<=', $tahun) // Filter berdasarkan tahun
+                ->select('detail_bantuan.populasi_awal_betina', 'detail_bantuan.updated_at', 'kelompok.id_kelompok', 'detail_bantuan.id_detail_bantuan')
                 ->get();
+        } else {
+            $detailBantuanList = DetailBantuan::join('kelompok', 'detail_bantuan.id_kelompok', '=', 'kelompok.id_kelompok')
+                ->where('detail_bantuan.jenis_ternak', $jenisTernak)
+                ->whereYear('detail_bantuan.updated_at', '<=', $tahun) // Filter berdasarkan tahun
+                ->select('detail_bantuan.total_populasi_awal', 'detail_bantuan.updated_at', 'kelompok.id_kelompok', 'detail_bantuan.id_detail_bantuan')
+                ->get();
+        }
 
-            foreach ($perubahanBulan as $perubahan) {
-                if ($perubahan->jenis_laporan === 'lahir' && $jenisTernak !== 'unggas_petelur') {
-                    $populasiData[$i-1] += $perubahan->total;
-                } elseif (in_array($perubahan->jenis_laporan, ['mati', 'hilang', 'dijual'])) {
-                    $populasiData[$i-1] -= $perubahan->total;
+        if ($detailBantuanList->isEmpty()) {
+            return $populasiData;
+        }
+
+        // Hitung untuk setiap periode mingguan
+        for ($bulan = 1; $bulan <= 12; $bulan++) {
+            for ($minggu = 1; $minggu <= 4; $minggu++) {
+                $index = ($bulan - 1) * 4 + ($minggu - 1);
+                
+                // Hitung tanggal range untuk minggu ini
+                $startDate = date('Y-m-d', mktime(0, 0, 0, $bulan, ($minggu - 1) * 7 + 1, $tahun));
+                $endDate = date('Y-m-d', mktime(0, 0, 0, $bulan, $minggu * 7, $tahun));
+                
+                $totalPopulasi = 0;
+                $adaData = false;
+                
+                // Cari kelompok yang memiliki detail bantuan
+                $kelompokIds = $detailBantuanList->pluck('id_kelompok')->unique();
+                
+                foreach ($kelompokIds as $kelompokId) {
+                    // PERBAIKAN: Cari laporan yang ada di periode ini (bukan sampai periode ini)
+                    $laporanDiPeriode = Laporan::join('detail_bantuan', 'laporan.id_detail_bantuan', '=', 'detail_bantuan.id_detail_bantuan')
+                        ->where('detail_bantuan.jenis_ternak', $jenisTernak)
+                        ->where('detail_bantuan.id_kelompok', $kelompokId)
+                        ->whereBetween('laporan.tgl_laporan', [$startDate, $endDate]) // Laporan di periode ini
+                        ->orderBy('laporan.created_at', 'desc')
+                        ->first();
+                    
+                    if ($laporanDiPeriode) {
+                        // Ada laporan di periode ini, gunakan data dari laporan
+                        if ($jenisTernak === 'unggas_petelur') {
+                            $populasiKelompok = $laporanDiPeriode->populasi_akhir_betina ?? 0;
+                        } else {
+                            $populasiKelompok = $laporanDiPeriode->total_populasi_akhir ?? 0;
+                        }
+                        $totalPopulasi += $populasiKelompok;
+                        $adaData = true;
+                    } else {
+                        // Tidak ada laporan di periode ini
+                        // PERBAIKAN: Cek apakah ini adalah periode pertama bantuan dimulai
+                        $detailBantuan = $detailBantuanList->where('id_kelompok', $kelompokId)->first();
+                        
+                        if ($detailBantuan) {
+                            $tanggalBantuan = date('Y-m-d', strtotime($detailBantuan->updated_at));
+                            
+                            // Jika bantuan dimulai di periode ini, gunakan populasi awal
+                            if ($tanggalBantuan >= $startDate && $tanggalBantuan <= $endDate) {
+                                if ($jenisTernak === 'unggas_petelur') {
+                                    $populasiKelompok = $detailBantuan->populasi_awal_betina ?? 0;
+                                } else {
+                                    $populasiKelompok = $detailBantuan->total_populasi_awal ?? 0;
+                                }
+                                $totalPopulasi += $populasiKelompok;
+                                $adaData = true;
+                            }
+                            // Jika bantuan sudah dimulai sebelumnya tapi tidak ada laporan di periode ini,
+                            // tidak tampilkan data (biarkan null) - ini yang memperbaiki masalah garis konstan
+                        }
+                    }
+                }
+                
+                // Set data hanya jika benar-benar ada data di periode ini
+                if ($adaData && $totalPopulasi >= 0) {
+                    $populasiData[$index] = $totalPopulasi;
                 }
             }
         }
@@ -121,27 +185,78 @@ class DashboardPetugasController extends Controller
         return $populasiData;
     }
 
-    private function calculateProduksiTelurData($tahun, $bulan)
+    private function calculateProduksiTelurData($tahun, $labels)
     {
-        $produksiData = array_fill(0, 12, 0);
+        $produksiData = array_fill(0, 48, null);
+        
+        // PERBAIKAN 1: Ambil detail bantuan berdasarkan tahun yang benar
+        $detailBantuanList = DetailBantuan::join('kelompok', 'detail_bantuan.id_kelompok', '=', 'kelompok.id_kelompok')
+            ->where('detail_bantuan.jenis_ternak', 'unggas_petelur')
+            ->whereYear('detail_bantuan.updated_at', '<=', $tahun) // Pastikan filter tahun benar
+            ->select('detail_bantuan.populasi_awal_jantan', 'detail_bantuan.updated_at', 'kelompok.id_kelompok', 'detail_bantuan.id_detail_bantuan')
+            ->get();
 
-        for ($i = 1; $i <= 12; $i++) {
-            $produksi = Laporan::join('detail_bantuan', 'laporan.id_detail_bantuan', '=', 'detail_bantuan.id_detail_bantuan')
-                ->where('detail_bantuan.jenis_ternak', 'unggas_petelur')
-                ->where('laporan.jenis_laporan', 'lahir')
-                ->whereYear('laporan.tgl_laporan', $tahun)
-                ->whereMonth('laporan.tgl_laporan', $i)
-                ->sum('jantan');
-
-            $produksiData[$i-1] = $produksi;
+        if ($detailBantuanList->isEmpty()) {
+            return $produksiData;
         }
 
+        // PERBAIKAN 2: Untuk produksi telur, logikanya berbeda - ini adalah PRODUKSI bukan POPULASI
+        // Kita hanya perlu menghitung produksi telur berdasarkan laporan, bukan akumulasi populasi
+        
+        $laporanList = Laporan::join('detail_bantuan', 'laporan.id_detail_bantuan', '=', 'detail_bantuan.id_detail_bantuan')
+            ->where('detail_bantuan.jenis_ternak', 'unggas_petelur')
+            ->whereYear('laporan.tgl_laporan', $tahun)
+            ->orderBy('laporan.tgl_laporan')
+            ->orderBy('laporan.created_at')
+            ->select('laporan.*', 'detail_bantuan.id_kelompok')
+            ->get();
+
+        // PERBAIKAN 3: Hitung produksi telur per periode
+        for ($bulan = 1; $bulan <= 12; $bulan++) {
+            for ($minggu = 1; $minggu <= 4; $minggu++) {
+                $index = ($bulan - 1) * 4 + ($minggu - 1);
+                
+                // Hitung tanggal range untuk minggu ini
+                $startDate = date('Y-m-d', mktime(0, 0, 0, $bulan, ($minggu - 1) * 7 + 1, $tahun));
+                $endDate = date('Y-m-d', mktime(0, 0, 0, $bulan, $minggu * 7, $tahun));
+                
+                // PERBAIKAN 4: Untuk produksi telur, gunakan populasi_akhir_jantan sebagai produksi telur
+                // (sesuai keterangan awal: populasi_akhir_jantan = jumlah telur yang diproduksi)
+                $totalProduksi = 0;
+                $adaLaporan = false;
+                
+                // Cari semua kelompok yang memiliki detail bantuan unggas_petelur
+                $kelompokIds = $detailBantuanList->pluck('id_kelompok')->unique();
+                
+                foreach ($kelompokIds as $kelompokId) {
+                    // Ambil laporan produksi telur terbaru untuk kelompok ini di periode ini
+                    $laporanProduksi = Laporan::join('detail_bantuan', 'laporan.id_detail_bantuan', '=', 'detail_bantuan.id_detail_bantuan')
+                        ->where('detail_bantuan.jenis_ternak', 'unggas_petelur')
+                        ->where('detail_bantuan.id_kelompok', $kelompokId)
+                        ->whereBetween('laporan.tgl_laporan', [$startDate, $endDate])
+                        ->orderBy('laporan.created_at', 'desc')
+                        ->first();
+                    
+                    if ($laporanProduksi) {
+                        // PERBAIKAN 5: Gunakan populasi_akhir_jantan sebagai produksi telur
+                        $totalProduksi += $laporanProduksi->populasi_akhir_jantan ?? 0;
+                        $adaLaporan = true;
+                    }
+                }
+                
+                // Set data hanya jika ada laporan produksi
+                if ($adaLaporan && $totalProduksi > 0) {
+                    $produksiData[$index] = $totalProduksi;
+                }
+            }
+        }
+        
         return $produksiData;
     }
 
     private function getLaporanData($kelompok, $periode)
     {
-        $query = Laporan::with(['detailBantuan.kelompok', 'peternak.pengguna', 'petugasValidasi'])
+        $query = Laporan::with(['detailBantuan.kelompok', 'peternak.pengguna', 'pengguna'])
             ->join('detail_bantuan', 'laporan.id_detail_bantuan', '=', 'detail_bantuan.id_detail_bantuan')
             ->join('kelompok', 'detail_bantuan.id_kelompok', '=', 'kelompok.id_kelompok')
             ->select('laporan.*', 'kelompok.nama_kelompok', 'detail_bantuan.jenis_ternak');
@@ -164,6 +279,6 @@ class DashboardPetugasController extends Controller
                 break;
         }
 
-        return $query->orderBy('laporan.tgl_laporan', 'desc')->paginate(10);
+        return $query->orderBy('laporan.created_at', 'desc')->paginate(10);
     }
 }

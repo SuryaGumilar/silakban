@@ -7,9 +7,9 @@
     <div class="row">
         <div class="col-12">
             <div class="card shadow-sm">
-                <div class="card-header bg-primary text-white">
+                <div class="card-header">
                     <h4 class="mb-0">
-                        <i class="fas fa-users me-2"></i>Manajer Akun
+                        <i class="bi bi-people-fill me-2"></i>Manajer Akun
                     </h4>
                 </div>
                 
@@ -25,12 +25,12 @@
                                            placeholder="Cari berdasarkan nama, username, role, nama kelompok, atau jabatan..."
                                            value="{{ request('search') }}">
                                 </div>
-                                <button type="submit" class="btn btn-outline-primary">
-                                    <i class="fas fa-search"></i> Cari
+                                <button type="submit" class="btn btn-primary w-20">
+                                    <i class="bi bi-search"></i> Cari
                                 </button>
                                 @if(request('search'))
                                     <a href="{{ route('admin.manajer-akun.index') }}" class="btn btn-outline-secondary">
-                                        <i class="fas fa-times"></i> Reset
+                                        <i class="bi bi-x-lg"></i> Reset
                                     </a>
                                 @endif
                             </form>
@@ -40,8 +40,8 @@
                     <!-- Tabel Akun -->
                     <div class="table-responsive">
                         <table class="table table-hover table-striped">
-                            <thead class="table-dark">
-                                <tr>
+                            <thead class="table-light">
+                                <tr class="align-middle">
                                     <th>No</th>
                                     <th>Nama</th>
                                     <th>Tanggal Lahir</th>
@@ -67,8 +67,8 @@
                                                          style="object-fit: cover;">
                                                 @else
                                                     <div class="bg-secondary rounded-circle me-2 d-flex align-items-center justify-content-center" 
-                                                         style="width: 40px; height: 40px;">
-                                                        <i class="fas fa-user text-white"></i>
+                                                         style="width: 40px; height: 40px; aspect-ratio: 1;">
+                                                         <i class="bi bi-person text-white"></i>
                                                     </div>
                                                 @endif
                                                 <strong>{{ $user->nama }}</strong>
@@ -103,7 +103,7 @@
                                             <button type="button" 
                                                     class="btn btn-sm btn-danger"
                                                     onclick="confirmDelete({{ $user->id_pengguna }}, '{{ $user->nama }}')">
-                                                <i class="fas fa-trash"></i>
+                                                    <i class="bi bi-trash-fill"></i>
                                             </button>
                                         </td>
                                     </tr>
@@ -111,7 +111,7 @@
                                     <tr>
                                         <td colspan="8" class="text-center py-4">
                                             <div class="text-muted">
-                                                <i class="fas fa-inbox fa-3x mb-3"></i>
+                                                <i class="bi bi-inbox-fill fs-1 mb-3"></i>
                                                 <p>Tidak ada data akun yang ditemukan</p>
                                             </div>
                                         </td>
@@ -135,7 +135,7 @@
                     <!-- Tombol Buat Akun -->
                     <div class="text-center mt-4 pt-4 border-top">
                         <a href="{{ route('admin.manajer-akun.create') }}" class="btn btn-success btn-lg">
-                            <i class="fas fa-plus me-2"></i>Buat Akun Baru
+                            <i class="bi bi-plus-lg me-2"></i>Buat Akun Baru
                         </a>
                     </div>
                 </div>
@@ -150,21 +150,21 @@
         <div class="modal-content">
             <div class="modal-header bg-danger text-white">
                 <h5 class="modal-title">
-                    <i class="fas fa-exclamation-triangle me-2"></i>Konfirmasi Hapus
+                    <i class="bi bi-exclamation-triangle fs-1"></i> Konfirmasi Hapus
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <p>Apakah Anda yakin ingin menghapus akun <strong id="deleteName"></strong>?</p>
                 <div class="alert alert-warning">
-                    <i class="fas fa-info-circle me-2"></i>
+                    <i class="bi bi-info-circle-fill me-2"></i>
                     <strong>Peringatan:</strong> Tindakan ini tidak dapat dibatalkan dan akan menghapus semua data terkait.
                 </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
                 <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
-                    <i class="fas fa-trash me-2"></i>Hapus
+                    <i class="bi bi-trash-fill"></i>Hapus
                 </button>
             </div>
         </div>
@@ -217,32 +217,42 @@ document.getElementById('confirmDeleteBtn').addEventListener('click', function()
 });
 
 function showNotification(type, message) {
-    // Buat elemen notifikasi
     const notification = document.createElement('div');
     notification.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show position-fixed`;
     notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
     notification.innerHTML = `
-        <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+        <i class="bi ${type === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill'} me-2"></i>
         ${message}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     `;
-    
+
     document.body.appendChild(notification);
-    
-    // Hapus notifikasi setelah 5 detik
+
     setTimeout(() => {
         if (notification.parentNode) {
             notification.remove();
         }
     }, 5000);
 }
+
+@if(session('success'))
+    document.addEventListener('DOMContentLoaded', function() {
+        showNotification('success', '{{ session("success") }}');
+    });
+@endif
+
+@if(session('error'))
+    document.addEventListener('DOMContentLoaded', function() {
+        showNotification('error', '{{ session("error") }}');
+    });
+@endif
+
 </script>
 @endpush
 
 @push('styles')
 <style>
 .table th {
-    border-top: none;
     font-weight: 600;
     font-size: 0.9rem;
 }
@@ -268,7 +278,6 @@ function showNotification(type, message) {
 }
 
 .card {
-    border: none;
     border-radius: 12px;
 }
 

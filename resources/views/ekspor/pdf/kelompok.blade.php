@@ -4,7 +4,17 @@
     <meta charset="utf-8">
     <title>Ekspor Data Kelompok {{ $tahun }}</title>
     <style>
-        body { font-family: Arial, sans-serif; font-size: 10px; margin: 20px; }
+        @page {
+            margin-left: 5px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+        }
+        body { font-family: Arial, sans-serif; font-size: 10px; }
         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
         th, td { border: 1px solid #000; padding: 4px; text-align: left; }
         th { background-color: #f0f0f0; font-weight: bold; text-align: center; }
@@ -18,7 +28,7 @@
     </div>
     
     <div class="header">
-        <h2>DATA KELOMPOK PETERNAK - TAHUN {{ $tahun }}</h2>
+        <h2>DATA KELOMPOK PETERNAK - TAHUN ANGGARAN {{ $tahun }}</h2>
     </div>
     
     <table>
@@ -31,11 +41,13 @@
                 <th rowspan="2">Kecamatan</th>
                 <th rowspan="2">SK Pembentukan</th>
                 <th rowspan="2">Tgl Pembentukan</th>
-                <th rowspan="2">Tahun Anggaran</th>
-                @for($i = 1; $i <= $maxAnggota; $i++)
-                <th rowspan="2">Anggota {{ $i }}</th>
+                <th rowspan="2">Ketua</th>
+                <th rowspan="2">Sekretaris</th>
+                <th rowspan="2">Bendahara</th>
+                @for($i = 1; $i <= 10; $i++)
+                <th rowspan="2">Ang {{ $i }}</th>
                 @endfor
-                <th colspan="14">Detail Bantuan</th>
+                <th colspan="15">Detail Bantuan</th>
             </tr>
             <tr>
                 <th>Sumber Dana</th>
@@ -52,6 +64,7 @@
                 <th>Pop Akhir J</th>
                 <th>Pop Akhir B</th>
                 <th>Total Akhir</th>
+                <th>Prod Telur</th>
             </tr>
         </thead>
         <tbody>
@@ -64,17 +77,17 @@
                 <td>{{ $kelompok->kecamatan }}</td>
                 <td>{{ $kelompok->sk_pembentukan }}</td>
                 <td>{{ $kelompok->tgl_pembentukan }}</td>
-                @php $detail = $kelompok->detailBantuan->first(); @endphp
-                <td>{{ $detail ? $detail->tahun_anggaran : '' }}</td>
-                
+                <td>{{ $kelompok->ketua }}</td>
+                <td>{{ $kelompok->sekretaris }}</td>
+                <td>{{ $kelompok->bendahara }}</td>
                 @foreach($kelompok->anggotaKelompok as $anggota)
                 <td>{{ $anggota->nama_anggota }}</td>
                 @endforeach
                 
-                @for($i = count($kelompok->anggotaKelompok); $i < $maxAnggota; $i++)
+                @for($i = count($kelompok->anggotaKelompok); $i < 10; $i++)
                 <td></td>
                 @endfor
-                
+                @php $detail = $kelompok->detailBantuan->first(); @endphp
                 @if($detail)
                 <td>{{ $detail->sumber_dana }}</td>
                 <td>{{ $detail->nomor_proposal }}</td>
@@ -87,11 +100,12 @@
                 <td>{{ $detail->populasi_awal_jantan }}</td>
                 <td>{{ $detail->populasi_awal_betina }}</td>
                 <td>{{ $detail->total_populasi_awal }}</td>
-                <td>{{ $detail->populasi_akhir_jantan }}</td>
-                <td>{{ $detail->populasi_akhir_betina }}</td>
-                <td>{{ $detail->total_populasi_akhir }}</td>
+                <td>{{  $kelompok->pop_akhir_j }}</td>
+                <td>{{ $kelompok->pop_akhir_b }}</td>
+                <td>{{ $kelompok->total_akhir }}</td>
+                <td>{{ $kelompok->prod_telur }}</td>
                 @else
-                @for($i = 0; $i < 14; $i++)<td></td>@endfor
+                @for($i = 0; $i < 15; $i++)<td></td>@endfor
                 @endif
             </tr>
             @endforeach

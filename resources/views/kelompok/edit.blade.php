@@ -90,7 +90,7 @@
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h6 class="text-primary mb-0">Anggota Kelompok</h6>
                                 <button type="button" class="btn btn-success btn-sm" onclick="addAnggotaInput()">
-                                    <i class="fas fa-plus"></i> Tambah Anggota
+                                    <i class="bi bi-plus-lg"></i> Tambah Anggota
                                 </button>
                             </div>
 
@@ -102,7 +102,7 @@
                                 <div class="d-flex align-items-center mb-2">
                                     <input type="text" class="form-control me-2" value="{{ $anggota->nama_anggota }}" readonly>
                                     <button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteAnggota({{ $anggota->id_anggota_kelompok }}, '{{ $anggota->nama_anggota }}')">
-                                        <i class="fas fa-trash"></i>
+                                        <i class="bi bi-trash-fill"></i>
                                     </button>
                                 </div>
                                 @endforeach
@@ -179,7 +179,7 @@ function addAnggotaInput() {
     inputDiv.innerHTML = `
         <input type="text" class="form-control me-2" name="anggota_baru[]" placeholder="Nama anggota baru">
         <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">
-            <i class="fas fa-times"></i>
+            <i class="bi bi-trash-fill"></i>
         </button>
     `;
     container.appendChild(inputDiv);

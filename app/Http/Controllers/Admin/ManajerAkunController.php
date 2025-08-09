@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Validator;
 use App\Models\Pengguna;
 use App\Models\Peternak;
 use App\Models\Kelompok;
@@ -11,7 +12,6 @@ use App\Models\DetailBantuan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
 
 class ManajerAkunController extends Controller
 {
@@ -80,13 +80,80 @@ class ManajerAkunController extends Controller
 
     public function store(Request $request)
     {
-        $validator = Validator::make($request->all(), [
+        // Validasi dasar
+        $basicRules = [
             'role' => 'required|in:admin,petugas,peternak',
-            'nama' => 'required|string|max:255',
-            'tgl_lahir' => 'required|date',
-            'username' => 'required|string|unique:pengguna,username',
-            'password' => 'required|string|min:6',
-        ]);
+        ];
+
+        // Validasi berdasarkan role
+        if ($request->role !== 'peternak') {
+            $basicRules = array_merge($basicRules, [
+                'nama' => 'required|string|max:255',
+                'tgl_lahir' => 'required|date',
+                'username' => 'required|string|unique:pengguna,username',
+                'password' => 'required|string|min:8',
+            ]);
+        } else {
+            // Validasi untuk peternak
+            if ($request->kelompok_option === 'existing') {
+                $basicRules = array_merge($basicRules, [
+                    'id_kelompok' => 'required|exists:kelompok,id_kelompok',
+                    'nama' => 'required|string|max:255',
+                    'tgl_lahir' => 'required|date',
+                    'username' => 'required|string|unique:pengguna,username',
+                    'password' => 'required|string|min:8',
+                    'jabatan' => 'required|in:sekretaris,bendahara',
+                ]);
+
+                $validator = Validator::make($request->all(), $basicRules);
+
+                // Validasi tambahan: hanya ketua yang dibatasi 1 per kelompok
+                $validator->after(function ($validator) use ($request) {
+                    if ($request->jabatan === 'ketua') {
+                        $exists = Peternak::where('id_kelompok', $request->id_kelompok)
+                            ->where('jabatan', 'ketua')
+                            ->exists();
+
+                        if ($exists) {
+                            $validator->errors()->add('jabatan', 'Kelompok ini sudah memiliki ketua.');
+                        }
+                    }
+                });
+
+                $validator->validate();
+            } else if ($request->kelompok_option === 'new') {
+                // Validasi untuk kelompok baru
+                $basicRules = array_merge($basicRules, [
+                    'nama_kelompok' => 'required|string|max:255',
+                    'kecamatan' => 'required|string|max:255',
+                    'desa' => 'required|string|max:255',
+                    'alamat' => 'required|string|max:255',
+                    'sk_pembentukan' => 'required|string|max:255',
+                    'tgl_pembentukan' => 'required|date',
+                    'tahun_anggaran' => 'required|integer',
+                    'sumber_dana' => 'required|string|max:255',
+                    'jenis_ternak' => 'required|string',
+                ]);
+
+                // Validasi populasi berdasarkan jenis ternak
+                if ($request->jenis_ternak === 'unggas_petelur') {
+                    $basicRules['populasi_awal'] = 'required|integer|min:0';
+                } else {
+                    $basicRules['populasi_awal_jantan'] = 'required|integer|min:0';
+                    $basicRules['populasi_awal_betina'] = 'required|integer|min:0';
+                }
+
+                // Validasi untuk 3 peternak
+                for ($i = 0; $i < 3; $i++) {
+                    $basicRules["peternak_{$i}_nama"] = 'required|string|max:255';
+                    $basicRules["peternak_{$i}_tgl_lahir"] = 'required|date';
+                    $basicRules["peternak_{$i}_username"] = 'required|string|unique:pengguna,username';
+                    $basicRules["peternak_{$i}_password"] = 'required|string|min:8';
+                }
+            }
+        }
+
+        $validator = Validator::make($request->all(), $basicRules);
 
         if ($validator->fails()) {
             return redirect()->back()->withErrors($validator)->withInput();
@@ -165,20 +232,28 @@ class ManajerAkunController extends Controller
         }
 
         // Buat anggota kelompok
-        if ($request->has('nama_anggota')) {
+        if ($request->has('nama_anggota') && is_array($request->nama_anggota)) {
             foreach ($request->nama_anggota as $nama_anggota) {
-                if (!empty($nama_anggota)) {
+                if (!empty(trim($nama_anggota))) {
                     AnggotaKelompok::create([
                         'id_kelompok' => $kelompok->id_kelompok,
-                        'nama_anggota' => $nama_anggota,
+                        'nama_anggota' => trim($nama_anggota),
                     ]);
                 }
             }
         }
 
         // Buat detail bantuan
-        $populasi_awal_jantan = $request->jenis_ternak === 'unggas_petelur' ? 0 : $request->populasi_awal_jantan;
-        $populasi_awal_betina = $request->jenis_ternak === 'unggas_petelur' ? $request->populasi_awal : $request->populasi_awal_betina;
+        $populasi_awal_jantan = 0;
+        $populasi_awal_betina = 0;
+
+        if ($request->jenis_ternak === 'unggas_petelur') {
+            $populasi_awal_betina = (int) $request->populasi_awal ?: 0;
+        } else {
+            $populasi_awal_jantan = (int) $request->populasi_awal_jantan ?: 0;
+            $populasi_awal_betina = (int) $request->populasi_awal_betina ?: 0;
+        }
+
         $total_populasi_awal = $populasi_awal_jantan + $populasi_awal_betina;
 
         DetailBantuan::create([
@@ -195,9 +270,6 @@ class ManajerAkunController extends Controller
             'populasi_awal_jantan' => $populasi_awal_jantan,
             'populasi_awal_betina' => $populasi_awal_betina,
             'total_populasi_awal' => $total_populasi_awal,
-            'populasi_akhir_jantan' => $populasi_awal_jantan,
-            'populasi_akhir_betina' => $populasi_awal_betina,
-            'total_populasi_akhir' => $total_populasi_awal,
         ]);
     }
 }

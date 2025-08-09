@@ -47,7 +47,7 @@ class ProfilController extends Controller
             if ($user->foto) {
                 Storage::disk('public')->delete($user->foto);
             }
-            $user->foto = $request->file('foto')->store('profil', 'public');
+            $user->foto = $request->file('foto')->store('foto_profil', 'public');
         }
         
         $user->save();
@@ -85,34 +85,94 @@ class ProfilController extends Controller
     
     public function updateKelompok(Request $request)
     {
-        $request->validate([
-            'kecamatan' => 'required|string|max:255',
-            'desa' => 'required|string|max:255',
-            'alamat' => 'required|string',
-            'sk_pembentukan' => 'required|string|max:255',
-            'tgl_pembentukan' => 'required|date'
-        ]);
-        
-        $kelompok = Auth::user()->peternak->kelompok;
-        $kelompok->update($request->all());
-        
-        return redirect()->back()->with('success', 'Informasi kelompok berhasil diperbarui');
+        try {
+            $request->validate([
+                'kecamatan' => 'required|string|max:255',
+                'desa' => 'required|string|max:255',
+                'alamat' => 'required|string',
+                'sk_pembentukan' => 'required|string|max:255',
+                'tgl_pembentukan' => 'required|date'
+            ]);
+            
+            // Debug request
+            \Log::info('Update kelompok request:', $request->all());
+            
+            $kelompok = Auth::user()->peternak->kelompok;
+            $kelompok->update($request->all());
+            
+            // Cek apakah request AJAX
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Informasi kelompok berhasil diperbarui'
+                ]);
+            }
+            
+            return redirect()->back()->with('success', 'Informasi kelompok berhasil diperbarui');
+            
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Validasi gagal: ' . implode(', ', $e->validator->errors()->all())
+                ], 422);
+            }
+            
+            return redirect()->back()->withErrors($e->validator)->withInput();
+            
+        } catch (\Exception $e) {
+            \Log::error('Error updating kelompok:', ['error' => $e->getMessage()]);
+            
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal memperbarui kelompok: ' . $e->getMessage()
+                ], 500);
+            }
+            
+            return redirect()->back()->with('error', 'Gagal memperbarui kelompok: ' . $e->getMessage());
+        }
     }
     
     public function storeAnggota(Request $request)
     {
-        $request->validate([
-            'nama_anggota' => 'required|string|max:255'
-        ]);
-        
-        $kelompok = Auth::user()->peternak->kelompok;
-        
-        AnggotaKelompok::create([
-            'id_kelompok' => $kelompok->id_kelompok,
-            'nama_anggota' => $request->nama_anggota
-        ]);
-        
-        return redirect()->back()->with('success', 'Anggota berhasil ditambahkan');
+        try {
+            $request->validate([
+                'nama_anggota' => 'required|string|max:255'
+            ]);
+
+            // Debug request
+            \Log::info('Store anggota request:', $request->all());
+            
+            $kelompok = Auth::user()->peternak->kelompok;
+            
+            AnggotaKelompok::create([
+                'id_kelompok' => $kelompok->id_kelompok,
+                'nama_anggota' => $request->nama_anggota
+            ]);
+            
+            // Cek apakah request AJAX
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Anggota berhasil ditambahkan'
+                ]);
+            }
+            
+            return redirect()->back()->with('success', 'Anggota berhasil ditambahkan');
+            
+        } catch (\Exception $e) {
+            \Log::error('Error storing anggota:', ['error' => $e->getMessage()]);
+            
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal menambahkan anggota: ' . $e->getMessage()
+                ], 500);
+            }
+            
+            return redirect()->back()->with('error', 'Gagal menambahkan anggota: ' . $e->getMessage());
+        }
     }
     
     public function destroyAnggota($id)

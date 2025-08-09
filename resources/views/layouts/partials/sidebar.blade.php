@@ -2,7 +2,7 @@
     <!-- Sidebar Header -->
     <div class="sidebar-header">
         <div class="sidebar-logo">
-            <img src="{{ asset('images/logo.png') }}" alt="Logo" class="logo-img">
+            <img src="{{ url('storage/logodiskannak.png') }}" alt="Logo" class="logo-img">
             <h5 class="sidebar-title">SILAKBAN</h5>
         </div>
         <button class="sidebar-close d-lg-none" id="sidebarClose">
@@ -43,7 +43,7 @@
                 <li>
                     <a href="{{ route('kelompok.index') }}"
                     class="{{ request()->routeIs('kelompok.index*') ? 'active' : '' }}">
-                        <i class="bi bi-people-fill"></i>
+                        <i class="bi bi-people"></i>
                         <span>Lihat Kelompok Peternak</span>
                     </a>
                 </li>

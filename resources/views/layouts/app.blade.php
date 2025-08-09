@@ -11,8 +11,8 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Bootstrap Icons CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
     
     <style>
         :root {
@@ -28,15 +28,15 @@
         
         /* Header */
         .top-header {
-            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
-            color: white;
+            background: white;
+            color: #495057;
             padding: 12px 20px;
             position: fixed;
             top: 0;
             left: 0;
             right: 0;
-            z-index: 1030;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1020;
+            border-bottom: 1px solid #e9ecef;
         }
         
         .header-content {
@@ -48,7 +48,7 @@
         .hamburger-btn {
             background: none;
             border: none;
-            color: white;
+            color: #495057;
             font-size: 20px;
             cursor: pointer;
             padding: 8px;
@@ -57,13 +57,14 @@
         }
         
         .hamburger-btn:hover {
-            background-color: rgba(255,255,255,0.1);
+            background-color: #f8f9fa;
         }
         
         .app-title {
             font-size: 24px;
             font-weight: bold;
             margin: 0;
+            color: #495057;
         }
         
         .profile-dropdown {
@@ -81,12 +82,12 @@
             width: 40px;
             height: 40px;
             border-radius: 50%;
-            border: 2px solid rgba(255,255,255,0.3);
+            border: 2px solid #e9ecef;
             transition: border-color 0.3s;
         }
         
         .profile-img:hover {
-            border-color: white;
+            border-color: #495057;
         }
         
         .dropdown-menu {
@@ -99,14 +100,14 @@
         /* Sidebar */
         .sidebar {
             position: fixed;
-            top: 60px;
+            top: 0;
             left: -var(--sidebar-width);
             width: var(--sidebar-width);
-            height: calc(100vh - 60px);
-            background: white;
-            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            height: 100vh;
+            background: linear-gradient(135deg, #2c5aa0, #1e3d72 100%);;
+            border-right: 1px solid rgba(255,255,255,0.2);
             transition: left 0.3s ease;
-            z-index: 1025;
+            z-index: 1030;
             overflow-y: auto;
         }
         
@@ -115,8 +116,8 @@
         }
         
         .sidebar-header {
-            padding: 20px;
-            border-bottom: 1px solid #e9ecef;
+            padding: 12px 20px;
+            border-bottom: 1px solid rgb(64, 112, 185);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -135,7 +136,7 @@
         
         .sidebar-title {
             font-weight: bold;
-            color: var(--primary-color);
+            color: white;
             margin: 0;
         }
         
@@ -143,14 +144,14 @@
             background: none;
             border: none;
             font-size: 20px;
-            color: #6c757d;
+            color: white;
             cursor: pointer;
             padding: 4px;
             border-radius: 4px;
         }
         
         .sidebar-close:hover {
-            background-color: #f8f9fa;
+            background-color:rgb(99, 149, 199);
         }
         
         .sidebar-menu {
@@ -168,7 +169,7 @@
             align-items: center;
             gap: 12px;
             padding: 12px 20px;
-            color: #495057;
+            color: rgba(255,255,255,0.9);
             text-decoration: none;
             transition: all 0.3s ease;
         }
@@ -179,7 +180,7 @@
         }
         
         .sidebar-menu a.active {
-            background-color: var(--primary-color);
+            background-color:rgb(64, 112, 185);
             color: white;
             border-right: 4px solid var(--secondary-color);
         }
@@ -192,12 +193,12 @@
         /* Overlay */
         .sidebar-overlay {
             position: fixed;
-            top: 60px;
+            top: 0;
             left: 0;
             width: 100%;
-            height: calc(100vh - 60px);
+            height: 100vh;
             background-color: rgba(0,0,0,0.5);
-            z-index: 1020;
+            z-index: 1025;
             opacity: 0;
             visibility: hidden;
             transition: all 0.3s ease;
@@ -217,16 +218,20 @@
         
         /* Footer */
         .main-footer {
-            background-color: white;
+            /* background-color: white; */
             padding: 20px;
             text-align: center;
             border-top: 1px solid #e9ecef;
-            margin-top: 40px;
+            margin-top: 100px;
             color: #6c757d;
         }
         
         /* Desktop Styles */
         @media (min-width: 992px) {
+            .app-title {
+                visibility: hidden;
+            }
+
             .sidebar {
                 left: 0;
                 width: 20%;
@@ -248,6 +253,20 @@
                 display: none;
             }
         }
+
+        @media (max-width: 991.98px) {
+            .sidebar {
+                left: -100%; /* Pastikan sidebar tersembunyi di mobile */
+            }
+            
+            .sidebar.open {
+                left: 0;
+            }
+            
+            .sidebar-header {
+                padding-top: 20px; /* Padding normal untuk mobile */
+            }
+        }
         
         /* Mobile adjustments */
         @media (max-width: 576px) {
@@ -260,6 +279,7 @@
             }
         }
     </style>
+    @stack('styles')
 </head>
 <body>
     <!-- Header -->
@@ -302,6 +322,20 @@
                 sidebar.classList.remove('open');
                 sidebarOverlay.classList.remove('show');
             }
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const dateInputs = document.querySelectorAll('input[type="date"]');
+
+            dateInputs.forEach(input => {
+                input.addEventListener('focus', function () {
+                    // Jika showPicker tersedia, panggil agar langsung muncul
+                    this.showPicker?.();
+                });
+
+                // Tambahan UX: ubah cursor agar lebih interaktif
+                input.style.cursor = 'pointer';
+            });
         });
     </script>
     

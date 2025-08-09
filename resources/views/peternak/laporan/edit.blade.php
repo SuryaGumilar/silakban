@@ -5,8 +5,8 @@
 @push('styles')
 <style>
     .info-card {
-        background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
-        color: #8b4513;
+        background: linear-gradient(135deg, #2c5aa0 0%, #1e3d72 100%);
+        color: white;
         border-radius: 15px;
         padding: 1.5rem;
         margin-bottom: 2rem;
@@ -20,16 +20,11 @@
     }
     
     .btn-primary {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         border: none;
-        border-radius: 25px;
-        padding: 12px 30px;
         font-weight: 600;
     }
     
-    .btn-outline-secondary {
-        border-radius: 25px;
-        padding: 12px 30px;
+    .btn-secondary {
         font-weight: 600;
     }
     
@@ -46,7 +41,7 @@
     }
     
     .population-item {
-        background: rgba(139, 69, 19, 0.1);
+        background: rgba(255,255,255,0.2);
         border-radius: 10px;
         padding: 1rem;
         text-align: center;
@@ -57,7 +52,6 @@
         font-size: 2rem;
         font-weight: bold;
         display: block;
-        color: #8b4513;
     }
     
     .current-image {
@@ -92,45 +86,55 @@
 <div class="container-fluid px-3 py-4">
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0 text-gray-800">Edit Laporan</h1>
+        <h1 class="h3 mb-0 text-dark-emphasis">Edit Laporan</h1>
         <a href="{{ route('peternak.laporan.show', $laporan) }}" class="btn btn-outline-secondary">
-            <i class="fas fa-arrow-left me-2"></i>Kembali ke Detail
+            <i class="bi bi-arrow-left me-2"></i>Kembali ke Detail
         </a>
     </div>
 
     <!-- Alert Peringatan -->
-    <div class="alert alert-warning">
-        <i class="fas fa-exclamation-triangle me-2"></i>
-        <strong>Perhatian!</strong> Anda hanya dapat mengedit laporan pada hari laporan dibuat.
-        Pastikan data yang dimasukkan sudah benar sebelum menyimpan.
+    <div class="alert alert-warning rounded-3">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        <strong>Perhatian!</strong> Anda hanya dapat mengedit laporan selama 30 menit setelah laporan dibuat saja.
+        <br>Pastikan data yang dimasukkan sudah benar sebelum menyimpan.
     </div>
 
     <!-- Info Populasi Saat Ini -->
     <div class="info-card">
-        <h5 class="mb-3"><i class="fas fa-info-circle me-2"></i>Populasi Saat Ini</h5>
+        <h5 class="mb-3"><i class="bi bi-info-circle-fill me-2"></i>Populasi Sebelumnya</h5>
         <div class="row g-3">
             <div class="col-4">
                 <div class="population-item">
-                    <span class="population-number">{{ $detailBantuan->populasi_jantan_akhir }}</span>
+                    <span class="population-number">{{ number_format($populasiJantan) }}</span>
                     <small>Jantan</small>
                 </div>
             </div>
             <div class="col-4">
                 <div class="population-item">
-                    <span class="population-number">{{ $detailBantuan->populasi_betina_akhir }}</span>
+                    <span class="population-number">{{ number_format($populasiBetina) }}</span>
                     <small>Betina</small>
                 </div>
             </div>
             <div class="col-4">
                 <div class="population-item">
-                    <span class="population-number">{{ $detailBantuan->populasi_total_akhir }}</span>
+                    <span class="population-number">{{ number_format($totalPopulasi) }}</span>
                     <small>Total</small>
                 </div>
             </div>
         </div>
-        <div class="mt-3">
-            <small><i class="fas fa-cow me-1"></i> {{ $detailBantuan->jenis_ternak }}</small>
-            <small class="ms-3"><i class="fas fa-calendar me-1"></i> Tahun {{ $detailBantuan->tahun_anggaran }}</small>
+        <div class="mt-4 pt-3 border-top border-light border-opacity-25">
+            <div class="row">
+                <div class="col-md-6">
+                    <span class="opacity-75">
+                        <i class="bi bi-tag-fill me-1"></i>Jenis Ternak : {{ ucwords(str_replace('_', ' ', $detailBantuan->jenis_ternak)) }}
+                    </span>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <span class="opacity-75">
+                        <i class="bi bi-calendar-event me-1"></i>Tahun Anggaran : {{ $detailBantuan->tahun_anggaran }}
+                    </span>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -142,42 +146,36 @@
             
             <div class="row g-4">
                 <!-- Jenis Laporan -->
-                <div class="col-md-6">
-                    <label for="jenis_laporan" class="form-label fw-bold">
-                        <i class="fas fa-list me-2"></i>Jenis Laporan
+                <div class="mb-3 d-flex align-items-center">
+                    <label class="form-label fw-bold me-2 mb-0">
+                        <i class="bi bi-list me-2"></i>Jenis Laporan :
                     </label>
-                    <select name="jenis_laporan" id="jenis_laporan" class="form-select @error('jenis_laporan') is-invalid @enderror" required>
-                        <option value="">Pilih Jenis Laporan</option>
-                        @if($isUnggas)
-                            <option value="produksi_telur" {{ old('jenis_laporan') == 'produksi_telur' ? 'selected' : '' }}>Produksi Telur</option>
-                            <option value="mati" {{ old('jenis_laporan') == 'mati' ? 'selected' : '' }}>Kematian</option>
-                            <option value="hilang" {{ old('jenis_laporan') == 'hilang' ? 'selected' : '' }}>Kehilangan</option>
-                            <option value="dijual" {{ old('jenis_laporan') == 'dijual' ? 'selected' : '' }}>Penjualan</option>
-                        @else
-                            <option value="lahir" {{ old('jenis_laporan') == 'lahir' ? 'selected' : '' }}>Kelahiran</option>
-                            <option value="mati" {{ old('jenis_laporan') == 'mati' ? 'selected' : '' }}>Kematian</option>
-                            <option value="hilang" {{ old('jenis_laporan') == 'hilang' ? 'selected' : '' }}>Kehilangan</option>
-                            <option value="dijual" {{ old('jenis_laporan') == 'dijual' ? 'selected' : '' }}>Penjualan</option>
-                        @endif
-                    </select>
+                    @php
+                        $jenisTampil = $laporan->jenis_laporan;
+                        if ($laporan->jenis_ternak === 'unggas_petelur' && $laporan->jenis_laporan === 'lahir') {
+                            $jenisTampil = 'produksi_telur';
+                        }
+                    @endphp
+                    <strong class="ms-1">{{ ucwords(str_replace('_', ' ', $jenisTampil)) }}</strong>
+                    <input type="hidden" name="jenis_laporan" value="{{ $laporan->jenis_laporan }}">
                     @error('jenis_laporan')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
-
-                <!-- Tanggal Kejadian -->
-                <div class="col-md-6">
+                
+                {{-- Tanggal Kejadian --}}
+                <div class="mb-3">
                     <label for="tgl_kejadian" class="form-label fw-bold">
-                        <i class="fas fa-calendar me-2"></i>Tanggal Kejadian
+                        <i class="bi bi-calendar me-2"></i>Tanggal Kejadian
                     </label>
                     <input type="date" name="tgl_kejadian" id="tgl_kejadian" 
                            class="form-control @error('tgl_kejadian') is-invalid @enderror" 
-                           value="{{ old('tgl_kejadian', $laporan->tgl_kejadian) }}" 
+                           value="{{ old('tgl_kejadian', \Carbon\Carbon::parse($laporan->tgl_kejadian)->format('Y-m-d')) }}"
                            max="{{ date('Y-m-d') }}" required>
                     @error('tgl_kejadian')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
-                </div>
+                </div>                
 
                 @if($isUnggas)
                     <!-- Tentukan nilai default untuk edit -->
@@ -188,7 +186,7 @@
                     <!-- Input untuk Unggas Petelur -->
                     <div class="col-md-12" id="jumlah-container">
                         <label for="jumlah" class="form-label fw-bold">
-                            <i class="fas fa-egg me-2" id="jumlah-icon"></i>
+                            <i class="bi bi-egg me-2" id="jumlah-icon"></i>
                             <span id="jumlah-label">Jumlah</span>
                         </label>
                         <input type="number" name="jumlah" id="jumlah" 
@@ -209,37 +207,39 @@
                     </script>
                 @else
                     <!-- Input untuk Ternak Biasa (Jantan & Betina) -->
-                    <div class="col-md-6">
-                        <label for="jantan" class="form-label fw-bold">
-                            <i class="fas fa-mars me-2"></i>Jumlah Jantan
-                        </label>
-                        <input type="number" name="jantan" id="jantan" 
-                            class="form-control @error('jantan') is-invalid @enderror" 
-                            value="{{ old('jantan', 0) }}" 
-                            min="0" required>
-                        @error('jantan')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
+                    <div class="row m-0 p-0">
+                        <div class="col-md-6 mt-3">
+                            <label for="jantan" class="form-label fw-bold">
+                                <i class="bi bi-gender-male me-2"></i>Jumlah Jantan
+                            </label>
+                            <input type="number" name="jantan" id="jantan" 
+                                class="form-control @error('jantan') is-invalid @enderror" 
+                                value="{{ old('jantan', 0) }}" 
+                                min="0" required>
+                            @error('jantan')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
 
-                    <div class="col-md-6">
-                        <label for="betina" class="form-label fw-bold">
-                            <i class="fas fa-venus me-2"></i>Jumlah Betina
-                        </label>
-                        <input type="number" name="betina" id="betina" 
-                            class="form-control @error('betina') is-invalid @enderror" 
-                            value="{{ old('betina', 0) }}" 
-                            min="0" required>
-                        @error('betina')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
+                        <div class="col-md-6 mt-3">
+                            <label for="betina" class="form-label fw-bold">
+                                <i class="bi bi-gender-female me-2"></i>Jumlah Betina
+                            </label>
+                            <input type="number" name="betina" id="betina" 
+                                class="form-control @error('betina') is-invalid @enderror" 
+                                value="{{ old('betina', 0) }}" 
+                                min="0" required>
+                            @error('betina')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
                     </div>
                 @endif
 
                 <!-- Keterangan -->
                 <div class="col-12">
                     <label for="keterangan" class="form-label fw-bold">
-                        <i class="fas fa-comment me-2"></i>Keterangan <small class="text-muted">(Opsional)</small>
+                        <i class="bi bi-chat-text me-2"></i>Keterangan <small class="text-muted">(Opsional)</small>
                     </label>
                     <textarea name="keterangan" id="keterangan" 
                               class="form-control @error('keterangan') is-invalid @enderror" 
@@ -252,13 +252,13 @@
                 <!-- Foto Laporan -->
                 <div class="col-md-8">
                     <label for="foto_laporan" class="form-label fw-bold">
-                        <i class="fas fa-camera me-2"></i>Foto Laporan <small class="text-muted">(Opsional)</small>
+                        <i class="bi bi-camera me-2"></i>Foto Laporan <small class="text-muted">(Opsional)</small>
                     </label>
                     <input type="file" name="foto_laporan" id="foto_laporan" 
                            class="form-control @error('foto_laporan') is-invalid @enderror" 
                            accept="image/*">
                     <small class="form-text text-muted">
-                        <i class="fas fa-info-circle me-1"></i>
+                        <i class="bi bi-info-circle me-1"></i>
                         Format: JPG, PNG. Maksimal 2MB. Kosongkan jika tidak ingin mengubah foto.
                     </small>
                     @error('foto_laporan')
@@ -281,11 +281,11 @@
             <div class="row mt-5">
                 <div class="col-12">
                     <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                        <a href="{{ route('peternak.laporan.show', $laporan) }}" class="btn btn-outline-secondary me-md-2">
-                            <i class="fas fa-times me-2"></i>Batal
+                        <a href="{{ route('peternak.laporan.show', $laporan) }}" class="btn btn-secondary me-md-2">
+                            <i class="bi bi-x me-2"></i>Batal
                         </a>
                         <button type="button" class="btn btn-primary" onclick="showUpdateConfirmModal()">
-                            <i class="fas fa-save me-2"></i>Simpan Perubahan
+                            <i class="bi bi-check-lg me-2"></i>Simpan Perubahan
                         </button>
                     </div>
                 </div>
@@ -300,29 +300,76 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="updateConfirmModalLabel">
-                    <i class="fas fa-question-circle text-warning me-2"></i>Konfirmasi Perubahan Laporan
+                    <i class="bi bi-question-circle text-warning me-2"></i>Konfirmasi Perubahan Laporan
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <p>Apakah Anda yakin ingin menyimpan perubahan laporan ini?</p>
                 <div class="alert alert-info">
-                    <small><i class="fas fa-info-circle me-1"></i>
+                    <small><i class="bi bi-info-circle me-1"></i>
                         Pastikan data yang dimasukkan sudah benar sebelum menyimpan.
                     </small>
                 </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                    <i class="fas fa-times me-2"></i>Batal
+                    <i class="bi bi-x me-2"></i>Batal
                 </button>
                 <button type="button" class="btn btn-primary" onclick="submitUpdateForm()">
-                    <i class="fas fa-check me-2"></i>Ya, Simpan Perubahan
+                    <i class="bi bi-check me-2"></i>Ya, Simpan Perubahan
                 </button>
             </div>
         </div>
     </div>
 </div>
+<!-- Modal Success -->
+<div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-body text-center p-4">
+                <div class="mb-3">
+                    <i class="bi bi-check-circle-fill fs-1 text-success"></i>
+                </div>
+                <h5 class="mb-3">Berhasil!</h5>
+                <p class="mb-3" id="successMessage">
+                    {{ session('success') ?? 'Berhasil diproses.' }}
+                </p>
+                <button type="button" class="btn btn-success" onclick="closeSuccessModal()">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Error -->
+<div class="modal fade" id="errorModal" tabindex="-1" aria-labelledby="errorModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-body text-center p-4">
+                <div class="mb-3">
+                    <i class="bi bi-x-circle-fill fs-1 text-danger"></i>
+                </div>
+                <h5 class="mb-3">Error!</h5>
+                <p class="mb-3" id="errorMessage">
+                    {{ session('error') ?? 'Terjadi kesalahan saat memproses data.' }}
+                </p>
+                <button type="button" class="btn btn-danger" onclick="closeErrorModal()">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+@if(session('success'))
+    <script>
+        new bootstrap.Modal(document.getElementById('successModal')).show();
+    </script>
+@endif
+
+@if(session('error'))
+    <script>
+        new bootstrap.Modal(document.getElementById('errorModal')).show();
+    </script>
+@endif
+
 @endsection
 
 @push('scripts')
@@ -337,17 +384,17 @@
         
         if (jenisLaporan === 'produksi_telur') {
             jumlahLabel.textContent = 'Jumlah Telur';
-            jumlahIcon.className = 'fas fa-egg me-2';
+            jumlahIcon.className = 'bi bi-egg me-2';
             jumlahInput.removeAttribute('max');
             jumlahInput.min = '1';
         } else if (jenisLaporan && jenisLaporan !== 'produksi_telur') {
             jumlahLabel.textContent = 'Jumlah (Ekor)';
-            jumlahIcon.className = 'fas fa-calculator me-2';
-            jumlahInput.max = {{ $detailBantuan->populasi_betina_akhir }};
+            jumlahIcon.className = 'bi bi-calculator me-2';
+            jumlahInput.max = {{ number_format($populasiBetina) }};
             jumlahInput.min = '1';
         } else {
             jumlahLabel.textContent = 'Jumlah';
-            jumlahIcon.className = 'fas fa-calculator me-2';
+            jumlahIcon.className = 'bi bi-calculator me-2';
             jumlahInput.removeAttribute('max');
             jumlahInput.min = '1';
         }
@@ -360,8 +407,8 @@
         const betinaInput = document.getElementById('betina');
         
         if (jenisLaporan && jenisLaporan !== 'lahir') {
-            jantanInput.max = {{ $detailBantuan->populasi_jantan_akhir }};
-            betinaInput.max = {{ $detailBantuan->populasi_betina_akhir }};
+            jantanInput.max = {{ number_format($populasiJantan) }};
+            betinaInput.max = {{ number_format($populasiBetina) }};
         } else {
             jantanInput.removeAttribute('max');
             betinaInput.removeAttribute('max');
@@ -386,6 +433,24 @@
 
     function submitUpdateForm() {
         document.getElementById('editLaporanForm').submit();
+    }
+
+    function openSuccessModal(message) {
+        document.getElementById('successMessage').textContent = message;
+        new bootstrap.Modal(document.getElementById('successModal')).show();
+    }
+
+    function openErrorModal(message) {
+        document.getElementById('errorMessage').textContent = message;
+        new bootstrap.Modal(document.getElementById('errorModal')).show();
+    }
+
+    function closeSuccessModal() {
+        bootstrap.Modal.getInstance(document.getElementById('successModal')).hide();
+    }
+
+    function closeErrorModal() {
+        bootstrap.Modal.getInstance(document.getElementById('errorModal')).hide();
     }
 </script>
 @endpush

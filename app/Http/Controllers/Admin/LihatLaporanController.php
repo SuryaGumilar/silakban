@@ -8,12 +8,12 @@ use Illuminate\Support\Facades\DB;
 
 class LihatLaporanController extends Controller
 {
-    public function index($id_kelompok)
+    public function index($id_detail_bantuan)
     {
         // Ambil data kelompok dengan detail bantuan
         $kelompokData = DB::table('kelompok')
             ->join('detail_bantuan', 'kelompok.id_kelompok', '=', 'detail_bantuan.id_kelompok')
-            ->where('kelompok.id_kelompok', $id_kelompok)
+            ->where('detail_bantuan.id_detail_bantuan', $id_detail_bantuan)
             ->select(
                 'kelompok.*',
                 'detail_bantuan.tahun_anggaran',
@@ -29,74 +29,70 @@ class LihatLaporanController extends Controller
             return redirect()->back()->with('error', 'Data kelompok tidak ditemukan');
         }
 
-        // Ambil semua laporan untuk kelompok ini
+        // Ambil semua laporan untuk kelompok ini dengan pagination
         $laporan = DB::table('laporan')
             ->join('detail_bantuan', 'laporan.id_detail_bantuan', '=', 'detail_bantuan.id_detail_bantuan')
-            ->join('pengguna', 'laporan.id_pengguna', '=', 'pengguna.id_pengguna')
-            ->where('detail_bantuan.id_kelompok', $id_kelompok)
+            ->join('peternak', 'laporan.id_peternak', '=', 'peternak.id_peternak')
+            ->join('pengguna', 'peternak.id_pengguna', '=', 'pengguna.id_pengguna')
+            ->where('detail_bantuan.id_detail_bantuan', $id_detail_bantuan)
             ->select(
                 'laporan.*',
                 'pengguna.nama as pelapor'
             )
-            ->orderBy('laporan.tgl_laporan', 'desc')
-            ->get();
+            ->orderBy('laporan.created_at', 'desc')
+            ->paginate(15);
 
-        // Hitung populasi saat ini berdasarkan laporan
-        $populasiSaatIni = $this->hitungPopulasiSaatIni($kelompokData, $laporan);
+        // Proses data laporan dengan populasi running
+        $laporanData = $this->processLaporanData($kelompokData, $laporan);
 
-        return view('admin.laporan.index', compact('kelompokData', 'laporan', 'populasiSaatIni'));
+        return view('admin.laporan.index', compact('kelompokData', 'laporan', 'laporanData'));
     }
 
-    private function hitungPopulasiSaatIni($kelompokData, $laporan)
+    private function processLaporanData($kelompokData, $laporan)
     {
         $isUnggas = $kelompokData->jenis_ternak === 'unggas_petelur';
+        $processedData = [];
         
-        if ($isUnggas) {
-            $populasiAwal = $kelompokData->populasi_awal_betina;
-            $totalProduksiTelur = 0;
-            $populasiSaatIni = $populasiAwal;
+        foreach ($laporan as $item) {
+            $processedItem = (object) [
+                'id_laporan' => $item->id_laporan,
+                'tgl_laporan' => $item->tgl_laporan,
+                'tgl_kejadian' => $item->tgl_kejadian,
+                'jenis_laporan' => $item->jenis_laporan,
+                'pelapor' => $item->pelapor,
+                'keterangan' => $item->keterangan,
+                'foto_laporan' => $item->foto_laporan,
+                'foto_monitoring' => $item->foto_monitoring,
+                'catatan_petugas' => $item->catatan_petugas,
+                'jantan' => $item->jantan,
+                'betina' => $item->betina,
+            ];
 
-            foreach ($laporan as $item) {
-                switch ($item->jenis_laporan) {
-                    case 'lahir': // untuk unggas = produksi telur
-                        $totalProduksiTelur += ($item->jantan + $item->betina);
-                        break;
-                    case 'mati':
-                    case 'hilang':
-                    case 'dijual':
-                        $populasiSaatIni -= ($item->jantan + $item->betina);
-                        break;
-                }
+            // Ambil populasi saat ini dari database (kolom populasi_akhir_*)
+            if ($isUnggas) {
+                $processedItem->populasi_saat_ini = [
+                    'total_pop' => $item->populasi_akhir_betina ?? 0,
+                    'total_prod_telur' => $item->populasi_akhir_jantan ?? 0
+                ];
+            } else {
+                $processedItem->populasi_saat_ini = [
+                    'jantan' => $item->populasi_akhir_jantan ?? 0,
+                    'betina' => $item->populasi_akhir_betina ?? 0,
+                    'total' => $item->total_populasi_akhir ?? 0
+                ];
             }
 
-            return [
-                'total_populasi' => $populasiSaatIni,
-                'total_produksi_telur' => $totalProduksiTelur
+            // Hitung nilai untuk laporan perkembangan
+            $processedItem->laporan_perkembangan = [
+                'lahir' => $item->jenis_laporan === 'lahir' ? ($item->jantan + $item->betina) : 0,
+                'mati' => $item->jenis_laporan === 'mati' ? ($item->jantan + $item->betina) : 0,
+                'hilang' => $item->jenis_laporan === 'hilang' ? ($item->jantan + $item->betina) : 0,
+                'dijual' => $item->jenis_laporan === 'dijual' ? ($item->jantan + $item->betina) : 0
             ];
-        } else {
-            $jantanSaatIni = $kelompokData->populasi_awal_jantan;
-            $betinaSaatIni = $kelompokData->populasi_awal_betina;
 
-            foreach ($laporan as $item) {
-                switch ($item->jenis_laporan) {
-                    case 'lahir':
-                        $jantanSaatIni += $item->jantan;
-                        $betinaSaatIni += $item->betina;
-                        break;
-                    case 'mati':
-                    case 'hilang':
-                    case 'dijual':
-                        $jantanSaatIni -= $item->jantan;
-                        $betinaSaatIni -= $item->betina;
-                        break;
-                }
-            }
-
-            return [
-                'jantan' => max(0, $jantanSaatIni),
-                'betina' => max(0, $betinaSaatIni),
-                'total' => max(0, $jantanSaatIni + $betinaSaatIni)
-            ];
+            $processedData[] = $processedItem;
         }
+
+        return $processedData;
     }
 }

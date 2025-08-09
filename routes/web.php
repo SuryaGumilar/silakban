@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\EksporDataController;
@@ -18,12 +19,26 @@ use App\Http\Controllers\Petugas\ProfilController as ProfilPetugasController;
 use App\Http\Controllers\Petugas\DashboardPetugasController;
 use App\Http\Controllers\Petugas\ValidasiLaporanController;
 
-// require base_path('routes/debug.php');
-
-// Public routes
 Route::get('/', function () {
+    if (Auth::guard('pengguna')->check()) {
+        $user = Auth::guard('pengguna')->user();
+
+        switch ($user->role) {
+            case 'peternak':
+                return redirect()->route('peternak.dashboard');
+            case 'admin':
+                return redirect()->route('admin.dashboard');
+            case 'petugas':
+                return redirect()->route('petugas.dashboard');
+            default:
+                Auth::guard('pengguna')->logout();
+                return redirect('/login')->with('error', 'Role tidak dikenal.');
+        }
+    }
+
     return redirect('/login');
 });
+
 
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login']);
@@ -42,7 +57,27 @@ Route::middleware(['auth:pengguna', 'checkrole:peternak'])->prefix('peternak')->
     Route::post('/anggota', [ProfilPeternakController::class, 'storeAnggota'])->name('anggota.store');
     Route::delete('/anggota/{id}', [ProfilPeternakController::class, 'destroyAnggota'])->name('anggota.destroy');
 
-    Route::resource('laporan', LaporanController::class);
+    // Route Laporan
+    // Menampilkan semua laporan
+    Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+
+    // Menampilkan form untuk membuat laporan baru
+    Route::get('/laporan/create', [LaporanController::class, 'create'])->name('laporan.create');
+
+    // Menyimpan data laporan baru
+    Route::post('/laporan', [LaporanController::class, 'store'])->name('laporan.store');
+
+    // Menampilkan detail laporan tertentu
+    Route::get('/laporan/{laporan}', [LaporanController::class, 'show'])->name('laporan.show');
+
+    // Menampilkan form edit laporan
+    Route::get('/laporan/{laporan}/edit', [LaporanController::class, 'edit'])->name('laporan.edit');
+
+    // Memperbarui data laporan yang ada
+    Route::put('/laporan/{laporan}', [LaporanController::class, 'update'])->name('laporan.update');
+
+    // Menghapus laporan tertentu
+    Route::delete('/laporan/{laporan}', [LaporanController::class, 'destroy'])->name('laporan.destroy');
 });
 
 // Admin Routes
@@ -52,7 +87,7 @@ Route::middleware(['auth:pengguna', 'checkrole:admin'])->prefix('admin')->group(
     Route::get('/dashboard/chart-data', [DashboardAdminController::class, 'getChartDataAjax'])->name('admin.dashboard.chart-data');
 
     // Route untuk Lihat Laporan
-    Route::get('/kelompok/{id}/laporan', [LihatLaporanController::class, 'index'])
+    Route::get('/kelompok/{id_detail_bantuan}/laporan', [LihatLaporanController::class, 'index'])
     ->name('admin.laporan.index');
 
     // Route Profil Saya (Admin)
@@ -74,8 +109,8 @@ Route::middleware(['auth:pengguna', 'checkrole:petugas'])->prefix('petugas')->gr
     Route::get('/dashboard', [DashboardPetugasController::class, 'index'])->name('petugas.dashboard');
 
     // Route Validasi Laporan
-    Route::get('/validasi-laporan/{laporan}', [ValidasiLaporanController::class, 'show'])->name('validasi.laporan.show');
-    Route::post('/validasi-laporan/{laporan}', [ValidasiLaporanController::class, 'store'])->name('validasi.laporan.store');
+    Route::get('/validasi-laporan/{laporan}', [ValidasiLaporanController::class, 'show'])->name('petugas.validasi-laporan.show');
+    Route::post('/validasi-laporan/{laporan}', [ValidasiLaporanController::class, 'store'])->name('petugas.validasi-laporan.store');
 
     // Routes Profil Saya (Petugas)
     Route::get('/profil', [ProfilPetugasController::class, 'profil'])->name('petugas.profil');
@@ -108,7 +143,3 @@ Route::middleware(['auth:pengguna', 'checkrole:admin,petugas'])->group(function 
         Route::post('/kelompok/{id}/tahun-anggaran', [KelompokController::class, 'storeTahunAnggaran'])->name('kelompok.store-tahun-anggaran');
     });
 });
-
-// Route::get('/test-role', function () {
-//     return 'Masuk';
-// })->middleware(['auth:pengguna', 'role:admin']);

@@ -29,7 +29,7 @@ class LoginController extends Controller
         $pengguna = Pengguna::where('username', $request->username)->first();
 
         if ($pengguna && Hash::check($request->password, $pengguna->password)) {
-            Auth::guard('pengguna')->login($pengguna, $request->filled('remember'));
+            Auth::guard('pengguna')->login($pengguna, true);
             $request->session()->regenerate();
             
             // Redirect based on role

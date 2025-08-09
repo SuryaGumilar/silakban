@@ -13,33 +13,63 @@ class DashboardController extends Controller
     {
         $pengguna = Auth::guard('pengguna')->user();
         $peternak = $pengguna->peternak;
-        
+
         if (!$peternak) {
             return redirect()->back()->with('error', 'Anda belum terdaftar sebagai peternak.');
         }
 
         $kelompok = $peternak->kelompok;
         $detailBantuan = $kelompok->detailBantuan()->orderByDesc('tahun_anggaran')->first();
-        
+
         if (!$detailBantuan) {
             return view('peternak.dashboard', [
                 'kelompok' => $kelompok,
                 'detailBantuan' => null,
                 'laporan' => collect(),
-                'showWarning' => false
+                'showWarning' => false,
+                'populasiJantan' => 0,
+                'populasiBetina' => 0,
+                'totalPopulasi' => 0
             ]);
         }
 
-        // Get latest reports (max 10 with pagination)
-        $laporanTerakhir = Laporan::where('id_detail_bantuan', $detailBantuan->id_detail_bantuan)
+        $isUnggas = $detailBantuan->jenis_ternak === 'unggas_petelur';
+
+        // Ambil laporan terbaru
+        $laporanTerbaru = Laporan::where('id_detail_bantuan', $detailBantuan->id_detail_bantuan)
             ->with(['peternak.pengguna'])
-            ->orderBy('tgl_laporan', 'desc')
+            ->orderBy('created_at', 'desc')
             ->paginate(10);
 
-        // Check if warning should be shown
+        // Ambil 1 baris laporan terbaru (untuk populasi)
+        $laporanPopulasiTerbaru = Laporan::where('id_detail_bantuan', $detailBantuan->id_detail_bantuan)
+            ->orderByDesc('created_at')
+            ->first();
+
+        if ($laporanPopulasiTerbaru) {
+            // Populasi dari laporan terbaru
+            $populasiJantan = $laporanPopulasiTerbaru->populasi_akhir_jantan;
+            $populasiBetina = $laporanPopulasiTerbaru->populasi_akhir_betina;
+            $totalPopulasi = $laporanPopulasiTerbaru->total_populasi_akhir;
+        } else {
+            // Jika belum ada laporan, pakai populasi awal dari detail bantuan
+            $populasiJantan = $detailBantuan->populasi_awal_jantan;
+            $populasiBetina = $detailBantuan->populasi_awal_betina;
+            $totalPopulasi = $detailBantuan->total_populasi_awal;
+        }
+
         $showWarning = $this->shouldShowWarning($detailBantuan);
-        
-        return view('peternak.dashboard', compact('kelompok', 'detailBantuan', 'laporanTerakhir', 'showWarning'));
+
+        return view('peternak.dashboard', compact(
+            'kelompok',
+            'isUnggas',
+            'detailBantuan',
+            'laporanTerbaru',
+            'showWarning',
+            'populasiJantan',
+            'populasiBetina',
+            'totalPopulasi'
+        ));
     }
 
     private function shouldShowWarning($detailBantuan)

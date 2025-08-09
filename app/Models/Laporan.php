@@ -21,6 +21,9 @@ class Laporan extends Model
         'tgl_monitoring',
         'jantan',
         'betina',
+        'populasi_akhir_jantan',
+        'populasi_akhir_betina',
+        'total_populasi_akhir',
         'id_peternak',
         'id_pengguna',
         'foto_laporan',
@@ -35,6 +38,9 @@ class Laporan extends Model
         'validated_at' => 'datetime',
         'jantan' => 'integer',
         'betina' => 'integer',
+        'populasi_akhir_jantan' => 'integer',
+        'populasi_akhir_betina' => 'integer',
+        'total_populasi_akhir' => 'integer',
     ];
 
     // ===========================
