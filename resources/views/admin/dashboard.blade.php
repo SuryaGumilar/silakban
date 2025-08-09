@@ -401,7 +401,7 @@
         });
     }
     
-    const maxY = chartData.type === 'produksi_telur' ? 1000 : 200;
+    const maxY = (chartData.type === 'produksi_telur' || chartData.type === 'unggas_petelur') ? 1000 : 200;
     
     new Chart(ctx, {
         type: 'line',
