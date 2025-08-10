@@ -17,7 +17,7 @@
                         <div class="col-md-4">
                             <label class="form-label">Jenis Ternak</label>
                             <select name="jenis_ternak" class="form-select">
-                                @foreach($jenisTermak as $key => $value)
+                                @foreach($jenisTernak as $key => $value)
                                     <option value="{{ $key }}" {{ $selectedJenisTernak == $key ? 'selected' : '' }}>
                                         {{ $value }}
                                     </option>

@@ -109,7 +109,7 @@
 @section('content')
 <div class="container-fluid px-3 px-md-4">
     <!-- Chart Section -->
-    <div class="row mb-4">
+    <div class="row mb-4 mt-4">
         <div class="col-12">
             <div class="card shadow-sm">
                 <div class="card-header">

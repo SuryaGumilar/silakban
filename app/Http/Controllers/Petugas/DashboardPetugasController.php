@@ -13,17 +13,57 @@ class DashboardPetugasController extends Controller
 {
     public function index(Request $request)
     {
-        // Data untuk dropdown jenis ternak
-        $jenisTermak = [
-            'semua' => 'Semua',
+        // Ambil tahun_anggaran terbaru sebagai sumber data
+        $tahunAnggaranTerbaru = DB::table('detail_bantuan')
+            ->select('tahun_anggaran')
+            ->distinct()
+            ->orderBy('tahun_anggaran', 'desc')
+            ->first()->tahun_anggaran ?? date('Y');
+
+        // Data untuk dropdown jenis ternak berdasarkan tahun_anggaran terbaru
+        $jenisTernakData = DB::table('detail_bantuan')
+            ->where('tahun_anggaran', $tahunAnggaranTerbaru)
+            ->select('jenis_ternak')
+            ->distinct()
+            ->pluck('jenis_ternak');
+
+        $jenisTernak = [];
+    
+        // Cek apakah ada jenis selain unggas_petelur
+        $jenisLain = $jenisTernakData->filter(function ($jenis) {
+            return $jenis !== 'unggas_petelur';
+        });
+
+        if ($jenisLain->isNotEmpty()) {
+            $jenisTernak['semua'] = 'Semua';
+        }
+
+        // Mapping nama jenis ternak
+        $mappingJenis = [
             'sapi' => 'Sapi',
             'sapi_perah' => 'Sapi Perah',
             'kerbau' => 'Kerbau',
             'domba' => 'Domba',
             'kambing' => 'Kambing',
-            'unggas_petelur' => 'Unggas Petelur',
-            'produksi_telur' => 'Produksi Telur'
+            'unggas_petelur' => 'Unggas Petelur'
         ];
+
+        foreach ($jenisTernakData as $jenis) {
+            if (isset($mappingJenis[$jenis])) {
+                $jenisTernak[$jenis] = $mappingJenis[$jenis];
+            }
+        }
+
+        // Cek apakah unggas_petelur sudah punya laporan
+        $unggusPetelurPunyaLaporan = DB::table('detail_bantuan')
+            ->join('laporan', 'detail_bantuan.id_detail_bantuan', '=', 'laporan.id_detail_bantuan')
+            ->where('detail_bantuan.tahun_anggaran', $tahunAnggaranTerbaru)
+            ->where('detail_bantuan.jenis_ternak', 'unggas_petelur')
+            ->exists();
+
+        if ($unggusPetelurPunyaLaporan) {
+            $jenisTernak['produksi_telur'] = 'Produksi Telur';
+        }
 
         // Data untuk dropdown tahun
         $tahunList = Laporan::selectRaw('YEAR(tgl_laporan) as tahun')
@@ -40,8 +80,8 @@ class DashboardPetugasController extends Controller
         $selectedJenisTernak = $request->get('jenis_ternak', 'semua');
         $selectedTahun = $request->get('tahun', date('Y'));
 
-        // Data chart
-        $chartData = $this->getChartData($selectedJenisTernak, $selectedTahun);
+        // Data chart dengan tahun_anggaran terbaru sebagai sumber data
+        $chartData = $this->getChartData($selectedJenisTernak, $selectedTahun, $tahunAnggaranTerbaru);
 
         // Filter untuk tabel laporan
         $selectedKelompok = $request->get('kelompok', 'semua');
@@ -51,7 +91,7 @@ class DashboardPetugasController extends Controller
         $laporanData = $this->getLaporanData($selectedKelompok, $selectedPeriode);
 
         return view('petugas.dashboard', compact(
-            'jenisTermak',
+            'jenisTernak',
             'tahunList',
             'kelompokList',
             'selectedJenisTernak',
@@ -63,7 +103,7 @@ class DashboardPetugasController extends Controller
         ));
     }
 
-    private function getChartData($jenisTernak, $tahun)
+    private function getChartData($jenisTernak, $tahun, $tahunAnggaranTerbaru)
     {
         // Labels untuk 12 bulan dengan 4 minggu setiap bulan
         $labels = [];
@@ -78,14 +118,22 @@ class DashboardPetugasController extends Controller
         $data = [];
 
         if ($jenisTernak === 'semua') {
-            $jenisArray = ['sapi', 'sapi_perah', 'kerbau', 'domba', 'kambing', 'unggas_petelur'];
+            // Ambil semua jenis ternak dari tahun_anggaran terbaru kecuali unggas_petelur
+            $jenisArray = DB::table('detail_bantuan')
+                ->where('tahun_anggaran', $tahunAnggaranTerbaru)
+                ->where('jenis_ternak', '!=', 'unggas_petelur')
+                ->select('jenis_ternak')
+                ->distinct()
+                ->pluck('jenis_ternak')
+                ->toArray();
+
             foreach ($jenisArray as $jenis) {
-                $data[$jenis] = $this->calculatePopulasiData($jenis, $tahun, $labels);
+                $data[$jenis] = $this->calculatePopulasiData($jenis, $tahun, $labels, $tahunAnggaranTerbaru);
             }
         } elseif ($jenisTernak === 'produksi_telur') {
-            $data['produksi_telur'] = $this->calculateProduksiTelurData($tahun, $labels);
+            $data['produksi_telur'] = $this->calculateProduksiTelurData($tahun, $labels, $tahunAnggaranTerbaru);
         } else {
-            $data[$jenisTernak] = $this->calculatePopulasiData($jenisTernak, $tahun, $labels);
+            $data[$jenisTernak] = $this->calculatePopulasiData($jenisTernak, $tahun, $labels, $tahunAnggaranTerbaru);
         }
 
         return [
@@ -95,7 +143,7 @@ class DashboardPetugasController extends Controller
         ];
     }
 
-    private function calculatePopulasiData($jenisTernak, $tahun, $labels)
+    private function calculatePopulasiData($jenisTernak, $tahun, $labels, $tahunAnggaranTerbaru)
     {
         $populasiData = array_fill(0, 48, null);
         
@@ -103,12 +151,14 @@ class DashboardPetugasController extends Controller
         if ($jenisTernak === 'unggas_petelur') {
             $detailBantuanList = DetailBantuan::join('kelompok', 'detail_bantuan.id_kelompok', '=', 'kelompok.id_kelompok')
                 ->where('detail_bantuan.jenis_ternak', $jenisTernak)
+                ->where('detail_bantuan.tahun_anggaran', $tahunAnggaranTerbaru)
                 ->whereYear('detail_bantuan.updated_at', '<=', $tahun) // Filter berdasarkan tahun
                 ->select('detail_bantuan.populasi_awal_betina', 'detail_bantuan.updated_at', 'kelompok.id_kelompok', 'detail_bantuan.id_detail_bantuan')
                 ->get();
         } else {
             $detailBantuanList = DetailBantuan::join('kelompok', 'detail_bantuan.id_kelompok', '=', 'kelompok.id_kelompok')
                 ->where('detail_bantuan.jenis_ternak', $jenisTernak)
+                ->where('detail_bantuan.tahun_anggaran', $tahunAnggaranTerbaru)
                 ->whereYear('detail_bantuan.updated_at', '<=', $tahun) // Filter berdasarkan tahun
                 ->select('detail_bantuan.total_populasi_awal', 'detail_bantuan.updated_at', 'kelompok.id_kelompok', 'detail_bantuan.id_detail_bantuan')
                 ->get();
@@ -138,6 +188,7 @@ class DashboardPetugasController extends Controller
                     $laporanDiPeriode = Laporan::join('detail_bantuan', 'laporan.id_detail_bantuan', '=', 'detail_bantuan.id_detail_bantuan')
                         ->where('detail_bantuan.jenis_ternak', $jenisTernak)
                         ->where('detail_bantuan.id_kelompok', $kelompokId)
+                        ->where('detail_bantuan.tahun_anggaran', $tahunAnggaranTerbaru)
                         ->whereBetween('laporan.tgl_laporan', [$startDate, $endDate]) // Laporan di periode ini
                         ->orderBy('laporan.created_at', 'desc')
                         ->first();
@@ -185,13 +236,14 @@ class DashboardPetugasController extends Controller
         return $populasiData;
     }
 
-    private function calculateProduksiTelurData($tahun, $labels)
+    private function calculateProduksiTelurData($tahun, $labels, $tahunAnggaranTerbaru)
     {
         $produksiData = array_fill(0, 48, null);
         
         // PERBAIKAN 1: Ambil detail bantuan berdasarkan tahun yang benar
         $detailBantuanList = DetailBantuan::join('kelompok', 'detail_bantuan.id_kelompok', '=', 'kelompok.id_kelompok')
             ->where('detail_bantuan.jenis_ternak', 'unggas_petelur')
+            ->where('detail_bantuan.tahun_anggaran', $tahunAnggaranTerbaru)
             ->whereYear('detail_bantuan.updated_at', '<=', $tahun) // Pastikan filter tahun benar
             ->select('detail_bantuan.populasi_awal_jantan', 'detail_bantuan.updated_at', 'kelompok.id_kelompok', 'detail_bantuan.id_detail_bantuan')
             ->get();
@@ -205,6 +257,7 @@ class DashboardPetugasController extends Controller
         
         $laporanList = Laporan::join('detail_bantuan', 'laporan.id_detail_bantuan', '=', 'detail_bantuan.id_detail_bantuan')
             ->where('detail_bantuan.jenis_ternak', 'unggas_petelur')
+            ->where('detail_bantuan.tahun_anggaran', $tahunAnggaranTerbaru)
             ->whereYear('laporan.tgl_laporan', $tahun)
             ->orderBy('laporan.tgl_laporan')
             ->orderBy('laporan.created_at')
@@ -233,6 +286,7 @@ class DashboardPetugasController extends Controller
                     $laporanProduksi = Laporan::join('detail_bantuan', 'laporan.id_detail_bantuan', '=', 'detail_bantuan.id_detail_bantuan')
                         ->where('detail_bantuan.jenis_ternak', 'unggas_petelur')
                         ->where('detail_bantuan.id_kelompok', $kelompokId)
+                        ->where('detail_bantuan.tahun_anggaran', $tahunAnggaranTerbaru)
                         ->whereBetween('laporan.tgl_laporan', [$startDate, $endDate])
                         ->orderBy('laporan.created_at', 'desc')
                         ->first();
