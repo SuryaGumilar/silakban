@@ -8,10 +8,10 @@
         <div class="login-header">
             <div class="logo-container">
                 <div class="logo">
-                    <img src="{{ url('storage/logodiskannak.png') }}" alt="Logo" class="logo-img">
+                    <img src="{{ url('storage/logodiskannak.png') }}" alt="Logo Diskannak" class="logo-img">
                 </div>
                 <div class="logo">
-                    <img src="{{ url('storage/logogarut.png') }}" alt="Logo" class="logo-img">
+                    <img src="{{ url('storage/logogarut.png') }}" alt="Logo Garut" class="logo-img">
                 </div>
             </div>
             <h1 class="app-title">SILAKBAN</h1>
