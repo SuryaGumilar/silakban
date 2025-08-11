@@ -123,6 +123,7 @@
                                         <th class="text-center" style="font-size: 1.2rem; font-weight: 600;">Keterangan</th>
                                         <th class="text-center" style="font-size: 1.2rem; font-weight: 600;">Foto</th>
                                         <th class="text-center" style="font-size: 1.2rem; font-weight: 600;">Catatan Petugas</th>
+                                        <th class="text-center" style="font-size: 1.2rem; font-weight: 600;">Validator</th>
                                     </tr>
                                     <tr class="table-secondary">
                                         <th colspan="2"></th>
@@ -140,7 +141,7 @@
                                                 <small style="font-size: 0.95rem;">Jantan | Betina | Total</small>
                                             @endif
                                         </th>
-                                        <th colspan="4"></th>
+                                        <th colspan="5"></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -216,6 +217,9 @@
                                             </td>
                                             <td class="text-center" style="font-size: 1.1rem;">
                                                 {{ $item->catatan_petugas ?: '-' }}
+                                            </td>
+                                            <td class="text-center" style="font-size: 1.1rem;">
+                                                {{ $item->validator ?: '-' }}
                                             </td>
                                         </tr>
                                     @empty

@@ -29,18 +29,32 @@ class LihatLaporanController extends Controller
             return redirect()->back()->with('error', 'Data kelompok tidak ditemukan');
         }
 
-        // Ambil semua laporan untuk kelompok ini dengan pagination
+        // // Ambil semua laporan untuk kelompok ini dengan pagination
+        // $laporan = DB::table('laporan')
+        //     ->join('detail_bantuan', 'laporan.id_detail_bantuan', '=', 'detail_bantuan.id_detail_bantuan')
+        //     ->join('peternak', 'laporan.id_peternak', '=', 'peternak.id_peternak')
+        //     ->join('pengguna', 'peternak.id_pengguna', '=', 'pengguna.id_pengguna')
+        //     ->where('detail_bantuan.id_detail_bantuan', $id_detail_bantuan)
+        //     ->select(
+        //         'laporan.*',
+        //         'pengguna.nama as pelapor',
+        //     )
+        //     ->orderBy('laporan.created_at', 'desc')
+        //     ->paginate(15);
         $laporan = DB::table('laporan')
-            ->join('detail_bantuan', 'laporan.id_detail_bantuan', '=', 'detail_bantuan.id_detail_bantuan')
-            ->join('peternak', 'laporan.id_peternak', '=', 'peternak.id_peternak')
-            ->join('pengguna', 'peternak.id_pengguna', '=', 'pengguna.id_pengguna')
-            ->where('detail_bantuan.id_detail_bantuan', $id_detail_bantuan)
-            ->select(
-                'laporan.*',
-                'pengguna.nama as pelapor'
-            )
-            ->orderBy('laporan.created_at', 'desc')
-            ->paginate(15);
+    ->join('detail_bantuan', 'laporan.id_detail_bantuan', '=', 'detail_bantuan.id_detail_bantuan')
+    ->join('peternak', 'laporan.id_peternak', '=', 'peternak.id_peternak')
+    ->join('pengguna as pelapor_user', 'peternak.id_pengguna', '=', 'pelapor_user.id_pengguna')
+    ->leftJoin('pengguna as validator_user', 'laporan.id_pengguna', '=', 'validator_user.id_pengguna')
+    ->where('detail_bantuan.id_detail_bantuan', $id_detail_bantuan)
+    ->select(
+        'laporan.*',
+        'pelapor_user.nama as pelapor',
+        'validator_user.nama as validator'
+    )
+    ->orderBy('laporan.created_at', 'desc')
+    ->paginate(15);
+
 
         // Proses data laporan dengan populasi running
         $laporanData = $this->processLaporanData($kelompokData, $laporan);
@@ -64,6 +78,7 @@ class LihatLaporanController extends Controller
                 'foto_laporan' => $item->foto_laporan,
                 'foto_monitoring' => $item->foto_monitoring,
                 'catatan_petugas' => $item->catatan_petugas,
+                'validator' => $item->validator,
                 'jantan' => $item->jantan,
                 'betina' => $item->betina,
             ];
