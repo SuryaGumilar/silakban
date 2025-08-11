@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Kelompok;
 use App\Models\AnggotaKelompok;
 use App\Models\DetailBantuan;
+use App\Models\Laporan;        // Tambahan
+use App\Models\Peternak;       // Tambahan  
+use App\Models\Pengguna;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -111,14 +114,37 @@ class KelompokController extends Controller
     }
 
     public function destroy($id)
-    {
-        DB::transaction(function () use ($id) {
-            $kelompok = Kelompok::findOrFail($id);
-            $kelompok->delete();
-        });
+{
+    DB::transaction(function () use ($id) {
+        $kelompok = Kelompok::findOrFail($id);
+        
+        // 1. Hapus laporan yang terkait dengan detail_bantuan dari kelompok ini
+        $detailBantuanIds = DetailBantuan::where('id_kelompok', $id)->pluck('id_kelompok');
+        if ($detailBantuanIds->isNotEmpty()) {
+            Laporan::whereIn('id_detail_bantuan', $detailBantuanIds)->delete();
+        }
+        
+        // 2. Hapus detail_bantuan yang terkait dengan kelompok ini
+        DetailBantuan::where('id_kelompok', $id)->delete();
+        
+        // 3. Hapus pengguna yang terkait dengan peternak dari kelompok ini
+        $peternakUserIds = Peternak::where('id_kelompok', $id)->pluck('id_pengguna');
+        if ($peternakUserIds->isNotEmpty()) {
+            Pengguna::whereIn('id_pengguna', $peternakUserIds)->delete();
+        }
+        
+        // 4. Hapus peternak yang terkait dengan kelompok ini
+        Peternak::where('id_kelompok', $id)->delete();
+        
+        // 5. Hapus anggota_kelompok yang terkait dengan kelompok ini
+        AnggotaKelompok::where('id_kelompok', $id)->delete();
+        
+        // 6. Hapus kelompok itu sendiri
+        $kelompok->delete();
+    });
 
-        return redirect()->route('kelompok.index')->with('success', 'Kelompok berhasil dihapus');
-    }
+    return redirect()->route('kelompok.index')->with('success', 'Kelompok dan semua data terkait berhasil dihapus');
+}
 
     public function deleteAnggota($id)
     {
