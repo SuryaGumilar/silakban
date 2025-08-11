@@ -46,6 +46,18 @@
                                 <label class="form-label small fw-medium text-muted">Alamat</label>
                                 <p class="fw-medium text-dark mb-0">{{ $kelompok->alamat ?: '-' }}</p>
                             </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-medium text-muted">Ketua</label>
+                                <p class="fw-medium text-dark mb-0">{{ $pengurus['ketua']->nama ?? '-' }}</p>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-medium text-muted">Sekretaris</label>
+                                <p class="fw-medium text-dark mb-0">{{ $pengurus['sekretaris']->nama ?? '-' }}</p>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-medium text-muted">Bendahara</label>
+                                <p class="fw-medium text-dark mb-0">{{ $pengurus['bendahara']->nama ?? '-' }}</p>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -64,8 +76,32 @@
                             <div class="col-12">
                                 <label class="form-label small fw-medium text-muted">Tanggal Pembentukan</label>
                                 <p class="fw-medium text-dark mb-0">
-                                    {{ $kelompok->tgl_pembentukan ? $kelompok->tgl_pembentukan->format('d F Y') : '-' }}
+                                    {{ $kelompok->tgl_pembentukan ? $kelompok->tgl_pembentukan->translatedFormat('d F Y') : '-' }}
                                 </p>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-medium text-muted">Jenis Ternak</label>
+                                <p class="fw-medium text-dark mb-0">
+                                    {{ $detailBantuan ? ucwords(str_replace('_', ' ', $detailBantuan->jenis_ternak)) : '-' }}
+                                </p>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-medium text-muted">Populasi Awal</label>
+                                @if($detailBantuan)
+                                    @if($detailBantuan->jenis_ternak == 'unggas_petelur')
+                                        <p class="fw-medium text-dark mb-0">
+                                            {{ number_format($detailBantuan->populasi_awal_betina) }} ekor
+                                        </p>
+                                    @else
+                                        <p class="fw-medium text-dark mb-0">
+                                            Betina: {{ number_format($detailBantuan->populasi_awal_betina) }} ekor<br>
+                                            Jantan: {{ number_format($detailBantuan->populasi_awal_jantan) }} ekor<br>
+                                            <strong>Total: {{ number_format($detailBantuan->total_populasi_awal) }} ekor</strong>
+                                        </p>
+                                    @endif
+                                @else
+                                    <p class="fw-medium text-dark mb-0">-</p>
+                                @endif
                             </div>
                         </div>
                     </div>

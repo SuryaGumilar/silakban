@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use App\Models\AnggotaKelompok;
+use App\Models\Peternak;
 
 class ProfilController extends Controller
 {
@@ -22,8 +23,16 @@ class ProfilController extends Controller
         $peternak = Auth::user()->peternak;
         $kelompok = $peternak->kelompok;
         $anggotaKelompok = $kelompok->anggotaKelompok;
-        
-        return view('peternak.profil.kelompok', compact('kelompok', 'anggotaKelompok'));
+        $detailBantuan = $kelompok->detailBantuan()->latest('created_at')->first(); 
+    
+        $pengurus = Peternak::where('id_kelompok', $kelompok->id_kelompok)
+                ->whereIn('jabatan', ['ketua', 'sekretaris', 'bendahara'])
+                ->join('pengguna', 'peternak.id_pengguna', '=', 'pengguna.id_pengguna')
+                ->select('peternak.jabatan', 'pengguna.nama')
+                ->get()
+                ->keyBy('jabatan');
+
+        return view('peternak.profil.kelompok', compact('kelompok', 'anggotaKelompok', 'detailBantuan', 'pengurus'));
     }
     
     public function updateProfil(Request $request)
