@@ -36,7 +36,7 @@ class ManajerAkunController extends Controller
             });
         }
 
-        $pengguna = $query->orderBy('nama', 'asc')->paginate(25);
+        $pengguna = $query->orderBy('nama', 'asc')->paginate(15);
 
         return view('admin.manajer-akun.index', compact('pengguna'));
     }

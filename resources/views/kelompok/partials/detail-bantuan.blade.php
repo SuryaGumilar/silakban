@@ -10,7 +10,7 @@
         <tr><td><strong>NPHD:</strong></td><td>{{ $detail->nphd }}</td></tr>
         <tr><td><strong>Nomor NPHD:</strong></td><td>{{ $detail->nomor_nphd }}</td></tr>
         <tr><td><strong>Nomor BA Serah Terima:</strong></td><td>{{ $detail->nomor_ba_serah_terima }}</td></tr>
-        <tr><td><strong>Tanggal BA Serah Terima:</strong></td><td>{{ $detail->tgl_ba_serah_terima->format('d/m/Y') }}</td></tr>
+        <tr><td><strong>Tanggal BA Serah Terima:</strong></td><td>{{ optional($detail->tgl_ba_serah_terima)->format('d/m/Y') }}        </td></tr>
         <tr><td><strong>Jenis Ternak:</strong></td><td>{{ ucwords(str_replace('_', ' ', $detail->jenis_ternak)) }}</td></tr>
         
         @if($detail->jenis_ternak === 'unggas_petelur')

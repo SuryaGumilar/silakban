@@ -82,6 +82,119 @@
                             <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
+                        
+                        <hr>
+                        
+                        <!-- Detail Bantuan -->
+                        <div class="mb-4">
+                            <h6 class="text-primary mb-3">Informasi Bantuan</h6>
+                            
+                            <!-- Hidden field untuk ID detail bantuan jika ada -->
+                            @if($detailBantuan)
+                                <input type="hidden" name="id_detail_bantuan" value="{{ $detailBantuan->id_detail_bantuan }}">
+                            @endif
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="tahun_anggaran" class="form-label">Tahun Anggaran</label>
+                                        <input type="number" class="form-control @error('tahun_anggaran') is-invalid @enderror" 
+                                               id="tahun_anggaran" name="tahun_anggaran" 
+                                               value="{{ old('tahun_anggaran', $detailBantuan->tahun_anggaran ?? '') }}" 
+                                               min="2000" max="{{ date('Y') + 5 }}" required>
+                                        @error('tahun_anggaran')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="sumber_dana" class="form-label">Sumber Dana</label>
+                                        <input type="text" class="form-control @error('sumber_dana') is-invalid @enderror" 
+                                               id="sumber_dana" name="sumber_dana" 
+                                               value="{{ old('sumber_dana', $detailBantuan->sumber_dana ?? '') }}" required>
+                                        @error('sumber_dana')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                            </div>
+                        
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="nomor_proposal" class="form-label">Nomor Proposal</label>
+                                        <input type="text" class="form-control @error('nomor_proposal') is-invalid @enderror" 
+                                               id="nomor_proposal" name="nomor_proposal" 
+                                               value="{{ old('nomor_proposal', $detailBantuan->nomor_proposal ?? '') }}" required>
+                                        @error('nomor_proposal')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="tgl_proposal" class="form-label">Tanggal Proposal</label>
+                                        <input type="date" class="form-control @error('tgl_proposal') is-invalid @enderror" 
+                                               id="tgl_proposal" name="tgl_proposal" 
+                                               value="{{ old('tgl_proposal', $detailBantuan && $detailBantuan->tgl_proposal ? $detailBantuan->tgl_proposal->format('Y-m-d') : '') }}" required>
+                                        @error('tgl_proposal')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                            </div>
+                        
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="nphd" class="form-label">NPHD</label>
+                                        <input type="text" class="form-control @error('nphd') is-invalid @enderror" 
+                                               id="nphd" name="nphd" 
+                                               value="{{ old('nphd', $detailBantuan->nphd ?? '') }}" required>
+                                        @error('nphd')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="nomor_nphd" class="form-label">Nomor NPHD</label>
+                                        <input type="text" class="form-control @error('nomor_nphd') is-invalid @enderror" 
+                                               id="nomor_nphd" name="nomor_nphd" 
+                                               value="{{ old('nomor_nphd', $detailBantuan->nomor_nphd ?? '') }}" required>
+                                        @error('nomor_nphd')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                            </div>
+                        
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="nomor_ba_serah_terima" class="form-label">Nomor BA Serah Terima</label>
+                                        <input type="text" class="form-control @error('nomor_ba_serah_terima') is-invalid @enderror" 
+                                               id="nomor_ba_serah_terima" name="nomor_ba_serah_terima" 
+                                               value="{{ old('nomor_ba_serah_terima', $detailBantuan->nomor_ba_serah_terima ?? '') }}" required>
+                                        @error('nomor_ba_serah_terima')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="tgl_ba_serah_terima" class="form-label">Tanggal BA Serah Terima</label>
+                                        <input type="date" class="form-control @error('tgl_ba_serah_terima') is-invalid @enderror" 
+                                               id="tgl_ba_serah_terima" name="tgl_ba_serah_terima" 
+                                               value="{{ old('tgl_ba_serah_terima', $detailBantuan && $detailBantuan->tgl_ba_serah_terima ? $detailBantuan->tgl_ba_serah_terima->format('Y-m-d') : '') }}" required>
+                                        @error('tgl_ba_serah_terima')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
                         <hr>
 

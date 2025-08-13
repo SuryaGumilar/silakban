@@ -123,12 +123,16 @@
 
                     <!-- Pagination -->
                     @if($pengguna->hasPages())
-                        <div class="d-flex justify-content-between align-items-center mt-4">
-                            <div class="text-muted">
-                                Menampilkan {{ $pengguna->firstItem() }} - {{ $pengguna->lastItem() }} 
-                                dari {{ $pengguna->total() }} akun
+                        <div class="card-footer bg-light border-top">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="text-muted small">
+                                    Menampilkan {{ $pengguna->firstItem() }} - {{ $pengguna->lastItem() }} 
+                                    dari {{ $pengguna->total() }} akun
+                                </div>
+                                <div class="mt-3">
+                                    {{ $pengguna->withQueryString()->links('pagination::bootstrap-4') }}
+                                </div>
                             </div>
-                            {{ $pengguna->links() }}
                         </div>
                     @endif
 

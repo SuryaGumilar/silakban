@@ -38,25 +38,25 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="mb-3">
-                                        <label for="nama" class="form-label">Nama</label>
+                                        <label for="nama" class="form-label">Nama <span class="text-danger">*</span></label>
                                         <input type="text" class="form-control" id="nama" name="nama" required>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="mb-3">
-                                        <label for="tgl_lahir" class="form-label">Tanggal Lahir</label>
+                                        <label for="tgl_lahir" class="form-label">Tanggal Lahir <span class="text-danger">*</span></label>
                                         <input type="date" class="form-control" id="tgl_lahir" name="tgl_lahir" required>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="mb-3">
-                                        <label for="username" class="form-label">Username</label>
+                                        <label for="username" class="form-label">Username <span class="text-danger">*</span></label>
                                         <input type="text" class="form-control" id="username" name="username" required>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="mb-3">
-                                        <label for="password" class="form-label">Password</label>
+                                        <label for="password" class="form-label">Password <span class="text-danger">*</span></label>
                                         <div class="input-group">
                                             <input type="password" class="form-control" id="password" name="password" required>
                                             <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('password')">
@@ -71,8 +71,8 @@
                         <!-- Peternak Form -->
                         <div id="peternakForm" style="display: none;">
                             <div class="mb-4">
-                                <label for="kelompok_option" class="form-label fw-bold">Pilih Kelompok</label>
-                                <select class="form-select" id="kelompok_option" name="kelompok_option">
+                                <label for="kelompok_option" class="form-label fw-bold">Pilih Kelompok <span class="text-danger">*</span></label>
+                                <select class="form-select" id="kelompok_option" name="kelompok_option" required>
                                     <option value="">Pilih Opsi</option>
                                     @if($kelompok->count() > 0)
                                         @foreach($kelompok as $k)
@@ -89,25 +89,25 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="mb-3">
-                                            <label class="form-label">Nama</label>
+                                            <label class="form-label">Nama <span class="text-danger">*</span></label>
                                             <input type="text" class="form-control" name="nama" required>
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="mb-3">
-                                            <label class="form-label">Tanggal Lahir</label>
+                                            <label class="form-label">Tanggal Lahir <span class="text-danger">*</span></label>
                                             <input type="date" class="form-control" name="tgl_lahir" required>
                                         </div>
                                     </div>
                                     <div class="col-md-4">
                                         <div class="mb-3">
-                                            <label class="form-label">Username</label>
+                                            <label class="form-label">Username <span class="text-danger">*</span></label>
                                             <input type="text" class="form-control" name="username" required>
                                         </div>
                                     </div>
                                     <div class="col-md-4">
                                         <div class="mb-3">
-                                            <label class="form-label">Password</label>
+                                            <label class="form-label">Password <span class="text-danger">*</span></label>
                                             <div class="input-group">
                                                 <input type="password" class="form-control" name="password" id="existing-password" required>
                                                 <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('existing-password')">
@@ -118,8 +118,9 @@
                                     </div>
                                     <div class="col-md-4">
                                         <div class="mb-3">
-                                            <label class="form-label">Jabatan</label>
+                                            <label class="form-label">Jabatan <span class="text-danger">*</span></label>
                                             <select class="form-select" name="jabatan" required>
+                                                <option value="">Pilih Jabatan</option>
                                                 <option value="sekretaris">Sekretaris</option>
                                                 <option value="bendahara">Bendahara</option>
                                             </select>
@@ -139,38 +140,38 @@
                                         <div class="row">
                                             <div class="col-md-6">
                                                 <div class="mb-3">
-                                                    <label class="form-label">Nama Kelompok</label>
-                                                    <input type="text" class="form-control" name="nama_kelompok">
+                                                    <label class="form-label">Nama Kelompok <span class="text-danger">*</span></label>
+                                                    <input type="text" class="form-control" name="nama_kelompok" required>
                                                 </div>
                                             </div>
                                             <div class="col-md-6">
                                                 <div class="mb-3">
-                                                    <label class="form-label">Kecamatan</label>
-                                                    <input type="text" class="form-control" name="kecamatan">
+                                                    <label class="form-label">Kecamatan <span class="text-danger">*</span></label>
+                                                    <input type="text" class="form-control" name="kecamatan" required>
                                                 </div>
                                             </div>
                                             <div class="col-md-6">
                                                 <div class="mb-3">
-                                                    <label class="form-label">Desa</label>
-                                                    <input type="text" class="form-control" name="desa">
+                                                    <label class="form-label">Desa <span class="text-danger">*</span></label>
+                                                    <input type="text" class="form-control" name="desa" required>
                                                 </div>
                                             </div>
                                             <div class="col-md-6">
                                                 <div class="mb-3">
-                                                    <label class="form-label">Alamat</label>
-                                                    <input type="text" class="form-control" name="alamat">
+                                                    <label class="form-label">Alamat <span class="text-danger">*</span></label>
+                                                    <input type="text" class="form-control" name="alamat" required>
                                                 </div>
                                             </div>
                                             <div class="col-md-6">
                                                 <div class="mb-3">
-                                                    <label class="form-label">SK Pembentukan</label>
-                                                    <input type="text" class="form-control" name="sk_pembentukan">
+                                                    <label class="form-label">SK Pembentukan <span class="text-danger">*</span></label>
+                                                    <input type="text" class="form-control" name="sk_pembentukan" required>
                                                 </div>
                                             </div>
                                             <div class="col-md-6">
                                                 <div class="mb-3">
-                                                    <label class="form-label">Tanggal Pembentukan</label>
-                                                    <input type="date" class="form-control" name="tgl_pembentukan">
+                                                    <label class="form-label">Tanggal Pembentukan <span class="text-danger">*</span></label>
+                                                    <input type="date" class="form-control" name="tgl_pembentukan" required>
                                                 </div>
                                             </div>
                                         </div>
@@ -189,27 +190,27 @@
                                                 <div class="row">
                                                     <div class="col-md-3">
                                                         <div class="mb-3">
-                                                            <label class="form-label">Nama</label>
-                                                            <input type="text" class="form-control" name="peternak_{{ $i }}_nama">
+                                                            <label class="form-label">Nama <span class="text-danger">*</span></label>
+                                                            <input type="text" class="form-control" name="peternak_{{ $i }}_nama" required>
                                                         </div>
                                                     </div>
                                                     <div class="col-md-3">
                                                         <div class="mb-3">
-                                                            <label class="form-label">Tanggal Lahir</label>
-                                                            <input type="date" class="form-control" name="peternak_{{ $i }}_tgl_lahir">
+                                                            <label class="form-label">Tanggal Lahir <span class="text-danger">*</span></label>
+                                                            <input type="date" class="form-control" name="peternak_{{ $i }}_tgl_lahir" required>
                                                         </div>
                                                     </div>
                                                     <div class="col-md-3">
                                                         <div class="mb-3">
-                                                            <label class="form-label">Username</label>
-                                                            <input type="text" class="form-control" name="peternak_{{ $i }}_username">
+                                                            <label class="form-label">Username <span class="text-danger">*</span></label>
+                                                            <input type="text" class="form-control" name="peternak_{{ $i }}_username" required>
                                                         </div>
                                                     </div>
                                                     <div class="col-md-3">
                                                         <div class="mb-3">
-                                                            <label class="form-label">Password</label>
+                                                            <label class="form-label">Password <span class="text-danger">*</span></label>
                                                             <div class="input-group">
-                                                                <input type="password" class="form-control" name="peternak_{{ $i }}_password" id="peternak-{{ $i }}-password">
+                                                                <input type="password" class="form-control" name="peternak_{{ $i }}_password" id="peternak-{{ $i }}-password" required>
                                                                 <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('peternak-{{ $i }}-password')">
                                                                     <i class="bi bi-eye" id="peternak-{{ $i }}-password-icon"></i>
                                                                 </button>
@@ -225,7 +226,7 @@
                                 <!-- Anggota Kelompok -->
                                 <div class="card mb-4">
                                     <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
-                                        <h5 class="mb-0">Anggota Kelompok</h5>
+                                        <h5 class="mb-0">Anggota Kelompok <span class="text-danger">*</span></h5>
                                         <button type="button" class="btn btn-sm btn-success" id="addAnggota">
                                             <i class="bi bi-plus-lg"></i> Tambah Anggota
                                         </button>
@@ -234,12 +235,12 @@
                                         <div id="anggotaContainer">
                                             <div class="row mb-3">
                                                 <div class="col-md-6">
-                                                    <input type="text" class="form-control" name="nama_anggota[]" placeholder="Nama Anggota 1">
+                                                    <input type="text" class="form-control" name="nama_anggota[]" placeholder="Nama Anggota 1" required>
                                                 </div>
                                             </div>
                                             <div class="row mb-3">
                                                 <div class="col-md-6">
-                                                    <input type="text" class="form-control" name="nama_anggota[]" placeholder="Nama Anggota 2">
+                                                    <input type="text" class="form-control" name="nama_anggota[]" placeholder="Nama Anggota 2" required>
                                                 </div>
                                             </div>
                                         </div>
@@ -255,56 +256,57 @@
                                         <div class="row">
                                             <div class="col-md-6">
                                                 <div class="mb-3">
-                                                    <label class="form-label">Tahun Anggaran</label>
-                                                    <input type="number" class="form-control" name="tahun_anggaran">
+                                                    <label class="form-label">Tahun Anggaran <span class="text-danger">*</span></label>
+                                                    <input type="number" class="form-control" name="tahun_anggaran" required>
                                                 </div>
                                             </div>
                                             <div class="col-md-6">
                                                 <div class="mb-3">
-                                                    <label class="form-label">Sumber Dana</label>
-                                                    <input type="text" class="form-control" name="sumber_dana">
+                                                    <label class="form-label">Sumber Dana <span class="text-danger">*</span></label>
+                                                    <input type="text" class="form-control" name="sumber_dana" required>
                                                 </div>
                                             </div>
                                             <div class="col-md-6">
                                                 <div class="mb-3">
-                                                    <label class="form-label">Nomor Proposal</label>
-                                                    <input type="text" class="form-control" name="nomor_proposal">
+                                                    <label class="form-label">Nomor Proposal <span class="text-danger">*</span></label>
+                                                    <input type="text" class="form-control" name="nomor_proposal" required>
                                                 </div>
                                             </div>
                                             <div class="col-md-6">
                                                 <div class="mb-3">
-                                                    <label class="form-label">Tanggal Proposal</label>
-                                                    <input type="date" class="form-control" name="tgl_proposal">
+                                                    <label class="form-label">Tanggal Proposal <span class="text-danger">*</span></label>
+                                                    <input type="date" class="form-control" name="tgl_proposal" required>
                                                 </div>
                                             </div>
                                             <div class="col-md-6">
                                                 <div class="mb-3">
-                                                    <label class="form-label">NPHD</label>
-                                                    <input type="text" class="form-control" name="nphd">
+                                                    <label class="form-label">NPHD <span class="text-danger">*</span></label>
+                                                    <input type="text" class="form-control" name="nphd" required>
                                                 </div>
                                             </div>
                                             <div class="col-md-6">
                                                 <div class="mb-3">
-                                                    <label class="form-label">Nomor NPHD</label>
-                                                    <input type="text" class="form-control" name="nomor_nphd">
+                                                    <label class="form-label">Nomor NPHD <span class="text-danger">*</span></label>
+                                                    <input type="text" class="form-control" name="nomor_nphd" required>
                                                 </div>
                                             </div>
                                             <div class="col-md-6">
                                                 <div class="mb-3">
-                                                    <label class="form-label">Nomor BA Serah Terima</label>
-                                                    <input type="text" class="form-control" name="nomor_ba_serah_terima">
+                                                    <label class="form-label">Nomor BA Serah Terima <span class="text-danger">*</span></label>
+                                                    <input type="text" class="form-control" name="nomor_ba_serah_terima" required>
                                                 </div>
                                             </div>
                                             <div class="col-md-6">
                                                 <div class="mb-3">
-                                                    <label class="form-label">Tanggal BA Serah Terima</label>
-                                                    <input type="date" class="form-control" name="tgl_ba_serah_terima">
+                                                    <label class="form-label">Tanggal BA Serah Terima <span class="text-danger">*</span></label>
+                                                    <input type="date" class="form-control" name="tgl_ba_serah_terima" required>
                                                 </div>
                                             </div>
                                             <div class="col-md-12">
                                                 <div class="mb-3">
-                                                    <label class="form-label">Jenis Ternak</label>
-                                                    <select class="form-select" name="jenis_ternak" id="jenis_ternak">
+                                                    <label class="form-label">Jenis Ternak <span class="text-danger">*</span></label>
+                                                    <select class="form-select" name="jenis_ternak" id="jenis_ternak" required>
+                                                        <option value="">Pilih Jenis Ternak</option>
                                                         <option value="sapi">Sapi</option>
                                                         <option value="sapi_perah">Sapi Perah</option>
                                                         <option value="kerbau">Kerbau</option>
@@ -319,14 +321,14 @@
                                             <div id="populasiNormal">
                                                 <div class="col-md-6">
                                                     <div class="mb-3">
-                                                        <label class="form-label">Populasi Awal Jantan</label>
-                                                        <input type="number" class="form-control" name="populasi_awal_jantan" id="populasi_jantan" min="0">
+                                                        <label class="form-label">Populasi Awal Jantan <span class="text-danger">*</span></label>
+                                                        <input type="number" class="form-control" name="populasi_awal_jantan" id="populasi_jantan" min="0" required>
                                                     </div>
                                                 </div>
                                                 <div class="col-md-6">
                                                     <div class="mb-3">
-                                                        <label class="form-label">Populasi Awal Betina</label>
-                                                        <input type="number" class="form-control" name="populasi_awal_betina" id="populasi_betina" min="0">
+                                                        <label class="form-label">Populasi Awal Betina <span class="text-danger">*</span></label>
+                                                        <input type="number" class="form-control" name="populasi_awal_betina" id="populasi_betina" min="0" required>
                                                     </div>
                                                 </div>
                                             </div>
@@ -335,7 +337,7 @@
                                             <div id="populasiUnggas" style="display: none;">
                                                 <div class="col-md-6">
                                                     <div class="mb-3">
-                                                        <label class="form-label">Populasi Awal</label>
+                                                        <label class="form-label">Populasi Awal <span class="text-danger">*</span></label>
                                                         <input type="number" class="form-control" name="populasi_awal" id="populasi_unggas" min="0">
                                                     </div>
                                                 </div>
@@ -368,7 +370,15 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                Anda yakin rincian informasi akun sudah benar?
+                <p>Anda yakin rincian informasi akun sudah benar?</p>
+                <div id="populationWarning" class="alert alert-warning d-none" role="alert">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-exclamation-triangle-fill text-warning me-2" style="font-size: 1.2rem;"></i>
+                        <div>
+                            <strong>Perhatian!</strong> Informasi populasi tidak dapat diubah setelah dibuat.
+                        </div>
+                    </div>
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tidak</button>
@@ -408,6 +418,55 @@ document.addEventListener('DOMContentLoaded', function() {
     const anggotaContainer = document.getElementById('anggotaContainer');
     let anggotaCount = 2;
 
+    function togglePopulationWarning() {
+        const warningElement = document.getElementById('populationWarning');
+        if (warningElement) {
+            if (roleSelect.value === 'peternak' && kelompokOption.value === 'new') {
+                warningElement.classList.remove('d-none');
+            } else {
+                warningElement.classList.add('d-none');
+            }
+        }
+    }
+
+    function updateRequiredFields() {
+        // Reset semua required fields
+        document.querySelectorAll('input, select').forEach(input => {
+            input.removeAttribute('required');
+        });
+
+        // Role selalu required
+        roleSelect.setAttribute('required', 'required');
+
+        if (roleSelect.value === 'peternak') {
+            // Kelompok option required
+            kelompokOption.setAttribute('required', 'required');
+            
+            if (kelompokOption.value === 'existing') {
+                // Required untuk existing group form
+                existingGroupForm.querySelectorAll('input:not([type="hidden"]), select').forEach(input => {
+                    if (!input.disabled) {
+                        input.setAttribute('required', 'required');
+                    }
+                });
+            } else if (kelompokOption.value === 'new') {
+                // Required untuk new group form
+                newGroupForm.querySelectorAll('input:not([type="hidden"]), select').forEach(input => {
+                    if (!input.disabled) {
+                        input.setAttribute('required', 'required');
+                    }
+                });
+            }
+        } else if (roleSelect.value) {
+            // Required untuk non-peternak form
+            nonPeternakForm.querySelectorAll('input, select').forEach(input => {
+                if (!input.disabled) {
+                    input.setAttribute('required', 'required');
+                }
+            });
+        }
+    }
+
     roleSelect.addEventListener('change', function() {
         if (this.value === 'peternak') {
             nonPeternakForm.style.display = 'none';
@@ -432,6 +491,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 input.disabled = true;
             });
         }
+        updateRequiredFields();
+        togglePopulationWarning();
     });
 
     kelompokOption.addEventListener('change', function() {
@@ -479,6 +540,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 input.disabled = true;
             });
         }
+        updateRequiredFields();
+        togglePopulationWarning();
     });
 
     jenisTernak.addEventListener('change', function() {
@@ -489,43 +552,40 @@ document.addEventListener('DOMContentLoaded', function() {
             // Disable populasi normal inputs
             populasiNormal.querySelectorAll('input').forEach(input => {
                 input.disabled = true;
-                input.removeAttribute('required');
                 input.value = '';
             });
             
             // Enable populasi unggas inputs
             populasiUnggas.querySelectorAll('input').forEach(input => {
                 input.disabled = false;
-                input.setAttribute('required', 'required');
             });
             
-        } else {
+        } else if (this.value) {
             populasiNormal.style.display = 'block';
             populasiUnggas.style.display = 'none';
             
             // Enable populasi normal inputs
             populasiNormal.querySelectorAll('input').forEach(input => {
                 input.disabled = false;
-                input.setAttribute('required', 'required');
             });
             
             // Disable populasi unggas inputs
             populasiUnggas.querySelectorAll('input').forEach(input => {
                 input.disabled = true;
-                input.removeAttribute('required');
                 input.value = ''; 
             });
         }
+        updateRequiredFields();
     });
 
     addAnggotaBtn.addEventListener('click', function() {
-        if (anggotaCount < 30) {
+        if (anggotaCount < 15) {
             anggotaCount++;
             const newRow = document.createElement('div');
             newRow.className = 'row mb-3';
             newRow.innerHTML = `
                 <div class="col-md-6">
-                    <input type="text" class="form-control" name="nama_anggota[]" placeholder="Nama Anggota ${anggotaCount}">
+                    <input type="text" class="form-control" name="nama_anggota[]" placeholder="Nama Anggota ${anggotaCount}" required>
                 </div>
                 <div class="col-md-2 mt-1 ms-1">
                     <button type="button" class="btn btn-danger btn-sm remove-anggota">Hapus</button>
@@ -541,7 +601,33 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     document.getElementById('confirmSubmit').addEventListener('click', function() {
-        document.getElementById('createAccountForm').submit();
+        togglePopulationWarning();
+        
+        // Force update required fields sebelum submit
+        updateRequiredFields();
+        
+        // Cek validasi manual
+        const form = document.getElementById('createAccountForm');
+        if (form.checkValidity()) {
+            form.submit();
+        } else {
+            // Trigger browser validation messages
+            form.reportValidity();
+        }
+    });
+
+    $(document).ready(function() {
+        $('#confirmModal').on('show.bs.modal', function () {
+            const roleSelect = document.getElementById('role');
+            const kelompokOption = document.getElementById('kelompok_option');
+            const warningElement = document.getElementById('populationWarning');
+            
+            if (warningElement && roleSelect.value === 'peternak' && kelompokOption.value === 'new') {
+                warningElement.classList.remove('d-none');
+            } else if (warningElement) {
+                warningElement.classList.add('d-none');
+            }
+        });
     });
 
     document.querySelectorAll('input[type="number"]').forEach(input => {
